@@ -23,6 +23,7 @@ export default function Home() {
   const [popupError, setPopupError] = useState('');
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
+  const [queueCollapsed, setQueueCollapsed] = useState(false);
 
   async function loadAll() {
     setLoading(true);
@@ -236,9 +237,28 @@ export default function Home() {
       {/* MỤC 2 */}
       <section className="space-y-4">
         <h2 className="text-lg font-semibold text-gray-700">Mục 2: Xếp chỗ</h2>
-        <div className="grid md:grid-cols-[1fr_340px] gap-4 items-start">
+        <div
+          className={`grid gap-4 items-start transition-all ${
+            queueCollapsed ? 'md:grid-cols-[1fr_auto]' : 'md:grid-cols-[1fr_340px]'
+          }`}
+        >
           <SeatGrid seats={savedSeats} assignments={assignments} />
-          <NameQueue queue={queue} onClickName={openPopup} />
+
+          <div className="flex md:items-start gap-2">
+            <button
+              type="button"
+              onClick={() => setQueueCollapsed((v) => !v)}
+              title={queueCollapsed ? 'Mở rộng danh sách tên' : 'Thu gọn danh sách tên'}
+              className="shrink-0 h-9 w-9 flex items-center justify-center rounded border bg-white text-gray-600 hover:bg-gray-100"
+            >
+              {queueCollapsed ? '\u2039' : '\u203A'}
+            </button>
+            {!queueCollapsed && (
+              <div className="flex-1 min-w-0">
+                <NameQueue queue={queue} onClickName={openPopup} />
+              </div>
+            )}
+          </div>
         </div>
       </section>
 

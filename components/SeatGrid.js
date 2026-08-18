@@ -42,14 +42,18 @@ export default function SeatGrid({ seats, assignments }) {
               }`}
             >
               <span className="flex items-center gap-0.5 text-sm text-gray-700">
-                {number}
-                <svg className="w-3 h-3 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
-                  <path
-                    fillRule="evenodd"
-                    d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                    clipRule="evenodd"
-                  />
-                </svg>
+                {!name && (
+                  <>
+                    {number}
+                    <svg className="w-3 h-3 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                      <path
+                        fillRule="evenodd"
+                        d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </>
+                )}
               </span>
               {name && (
                 <span className="text-sm font-medium text-gray-900 leading-snug whitespace-normal break-words mt-0.5">
