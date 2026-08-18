@@ -27,26 +27,34 @@ export default function SeatGrid({ seats, assignments }) {
 
   return (
     <div className="overflow-auto border rounded bg-white p-3">
-      <table className="border-collapse mx-auto">
+      <table className="border-collapse mx-auto table-fixed">
         <tbody>
           {rowsArr.map(({ r, cols }) => (
             <tr key={r}>
               {cols.map(({ c, number }) => {
                 if (number === undefined) {
-                  return <td key={c} className="seat-cell" />;
+                  return <td key={c} className="seat-cell border border-transparent" />;
                 }
                 const name = assignments[String(number)];
                 return (
-                  <td key={c} className="seat-cell p-0.5">
+                  <td key={c} className="seat-cell border border-gray-200 p-1 align-top">
                     <div
-                      className={`w-full h-full rounded border flex flex-col items-center justify-center leading-tight ${
-                        name ? 'bg-green-100 border-green-400' : 'bg-gray-50 border-gray-300'
+                      className={`w-full h-full rounded flex flex-col items-start px-2 py-1 ${
+                        name ? 'bg-green-50' : 'bg-white'
                       }`}
-                      title={name ? `${number} - ${name}` : `Chỗ ${number}`}
                     >
-                      <span className="text-[10px] text-gray-500">{number}</span>
+                      <span className="flex items-center gap-0.5 text-sm text-gray-700">
+                        {number}
+                        <svg className="w-3 h-3 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                          <path
+                            fillRule="evenodd"
+                            d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </span>
                       {name && (
-                        <span className="text-[10px] font-medium text-green-800 truncate max-w-[48px]">
+                        <span className="text-sm font-medium text-gray-900 leading-snug whitespace-normal break-words mt-0.5">
                           {name}
                         </span>
                       )}

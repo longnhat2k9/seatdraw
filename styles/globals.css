@@ -7,7 +7,8 @@ body {
 }
 
 .seat-cell {
-  width: 52px;
-  height: 52px;
-  font-size: 11px;
+  width: 108px;
+  min-width: 108px;
+  height: 68px;
+  vertical-align: top;
 }
