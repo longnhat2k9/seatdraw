@@ -10,11 +10,15 @@ function buildFreshQueue(drawOrder) {
 export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
-      const rows = await sql`SELECT queue, assignments FROM state WHERE id = 1`;
+      const rows = await sql`SELECT queue, assignments, updated_at FROM state WHERE id = 1`;
       if (rows.length === 0) {
-        return res.status(200).json({ queue: [], assignments: {} });
+        return res.status(200).json({ queue: [], assignments: {}, updated_at: null });
       }
-      return res.status(200).json({ queue: rows[0].queue, assignments: rows[0].assignments });
+      return res.status(200).json({
+        queue: rows[0].queue,
+        assignments: rows[0].assignments,
+        updated_at: rows[0].updated_at,
+      });
     }
 
     if (req.method === 'POST') {
@@ -35,11 +39,16 @@ export default async function handler(req, res) {
         const { name, seatNumber } = req.body;
         if (!name) return res.status(400).json({ error: 'Thiếu tên' });
 
-        const rows = await sql`SELECT queue, assignments FROM state WHERE id = 1`;
-        if (rows.length === 0) return res.status(400).json({ error: 'Chưa có dữ liệu, vui lòng lưu cấu hình ở Mục 1 trước' });
+        const [stateRows, cfgRows] = await Promise.all([
+          sql`SELECT queue, assignments FROM state WHERE id = 1`,
+          sql`SELECT seats FROM config WHERE id = 1`,
+        ]);
+        if (stateRows.length === 0) return res.status(400).json({ error: 'Chưa có dữ liệu, vui lòng lưu cấu hình ở Mục 1 trước' });
 
-        let queue = rows[0].queue || [];
-        let assignments = { ...(rows[0].assignments || {}) };
+        const validSeatNumbers = new Set((cfgRows[0]?.seats || []).map((s) => Number(s.number)));
+
+        let queue = stateRows[0].queue || [];
+        let assignments = { ...(stateRows[0].assignments || {}) };
 
         const idx = queue.findIndex((p) => p.name === name);
         if (idx === -1) return res.status(400).json({ error: 'Không tìm thấy người này' });
@@ -47,24 +56,31 @@ export default async function handler(req, res) {
         const person = { ...queue[idx] };
         const wasProcessed = person.status !== 'pending';
 
-        // Giải phóng chỗ cũ nếu người này đã từng được gán (đang sửa lại)
-        if (person.seatNumber != null) {
-          delete assignments[String(person.seatNumber)];
-        }
-
         if (action === 'assign') {
-          const seatKey = String(seatNumber);
           const seatNumParsed = Number(seatNumber);
-          if (!seatNumber || Number.isNaN(seatNumParsed)) {
-            return res.status(400).json({ error: 'Số ghế không hợp lệ' });
+          if (seatNumber === undefined || seatNumber === null || seatNumber === '' || Number.isNaN(seatNumParsed)) {
+            return res.status(400).json({ error: 'invalid', message: 'Số ghế không hợp lệ' });
           }
-          if (assignments[seatKey] && assignments[seatKey] !== name) {
-            return res.status(400).json({ error: 'seat_taken', message: `Chỗ số ${seatNumber} đã có người khác` });
+          if (!validSeatNumbers.has(seatNumParsed)) {
+            return res.status(400).json({ error: 'seat_not_found', message: 'Ghế không tồn tại' });
+          }
+          const seatKey = String(seatNumParsed);
+          const takenBy = assignments[seatKey];
+          if (takenBy && takenBy !== name) {
+            return res.status(400).json({ error: 'seat_taken', message: `Ghế đã được chọn bởi ${takenBy}` });
+          }
+
+          // Giải phóng chỗ cũ nếu người này đang sửa lại (đổi sang ghế khác)
+          if (person.seatNumber != null) {
+            delete assignments[String(person.seatNumber)];
           }
           assignments[seatKey] = name;
           person.status = 'done';
           person.seatNumber = seatNumParsed;
         } else {
+          if (person.seatNumber != null) {
+            delete assignments[String(person.seatNumber)];
+          }
           person.status = 'skipped';
           person.seatNumber = null;
         }

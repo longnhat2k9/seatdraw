@@ -1,4 +1,4 @@
-export default function SeatGrid({ seats, assignments }) {
+export default function SeatGrid({ seats, assignments, highlightSeats }) {
   if (!seats || seats.length === 0) {
     return (
       <div className="text-sm text-gray-500 italic p-4 border rounded bg-white">
@@ -34,27 +34,15 @@ export default function SeatGrid({ seats, assignments }) {
             return <div key={`${r}-${c}`} className="seat-cell" />;
           }
           const name = assignments[String(number)];
+          const isHighlighted = highlightSeats?.has?.(number);
           return (
             <div
               key={`${r}-${c}`}
-              className={`seat-cell rounded border border-gray-200 flex flex-col items-start px-2 py-1 ${
-                name ? 'bg-green-50' : 'bg-white'
+              className={`seat-cell rounded border border-gray-200 flex flex-col items-start px-2 py-1 transition-colors duration-500 ${
+                isHighlighted ? 'bg-blue-200 border-blue-400' : name ? 'bg-green-50' : 'bg-white'
               }`}
             >
-              <span className="flex items-center gap-0.5 text-sm text-gray-700">
-                {!name && (
-                  <>
-                    {number}
-                    <svg className="w-3 h-3 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path
-                        fillRule="evenodd"
-                        d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </>
-                )}
-              </span>
+              <span className="text-sm text-gray-700">{!name && number}</span>
               {name && (
                 <span className="text-sm font-medium text-gray-900 leading-snug whitespace-normal break-words mt-0.5">
                   {name}

@@ -42,6 +42,20 @@ export default function Home() {
     loadAll();
   }, []);
 
+  // Polling realtime: đồng bộ khi có người khác cùng thao tác
+  useEffect(() => {
+    const timer = setInterval(async () => {
+      try {
+        const stateRes = await fetch('/api/state').then((r) => r.json());
+        setQueue(stateRes.queue || []);
+        setAssignments(stateRes.assignments || {});
+      } catch (err) {
+        // bỏ qua lỗi mạng tạm thời
+      }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, []);
+
   function flash(msg) {
     setMessage(msg);
     setTimeout(() => setMessage(''), 3000);
@@ -161,16 +175,23 @@ export default function Home() {
     }
   }
 
-  const displaySeats = stagedSeats ?? savedSeats;
-  const displayOrder = stagedDrawOrder ?? savedDrawOrder;
-
   if (loading) {
     return <div className="p-8 text-center text-gray-500">Đang tải...</div>;
   }
 
   return (
     <div className="max-w-6xl mx-auto p-4 sm:p-8 space-y-10">
-      <h1 className="text-2xl font-bold text-gray-800">Xếp chỗ ngồi bốc thăm</h1>
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <h1 className="text-2xl font-bold text-gray-800">Xếp chỗ ngồi bốc thăm</h1>
+        <a
+          href="/display"
+          target="_blank"
+          rel="noreferrer"
+          className="text-sm px-3 py-1.5 rounded border border-blue-400 text-blue-700 hover:bg-blue-50"
+        >
+          Mở trang hiển thị riêng ↗
+        </a>
+      </div>
 
       {message && (
         <div className="bg-blue-50 border border-blue-300 text-blue-800 text-sm px-4 py-2 rounded">
