@@ -1,0 +1,51 @@
+# Web xếp chỗ ngồi bốc thăm
+
+Next.js 14 (Pages Router) + Neon Postgres + Tailwind CSS. Deploy trên Vercel.
+
+## 1. Tạo database Neon
+
+1. Vào https://neon.tech, tạo project mới (Postgres).
+2. Mở SQL Editor, chạy toàn bộ nội dung file `schema.sql` trong repo này.
+3. Copy connection string dạng:
+   `postgresql://user:password@ep-xxxx.neon.tech/dbname?sslmode=require`
+
+## 2. Chạy local
+
+```bash
+npm install
+cp .env.example .env.local   # rồi dán DATABASE_URL vào
+npm run dev
+```
+
+Mở http://localhost:3000
+
+## 3. Deploy lên Vercel
+
+1. Push code này lên GitHub.
+2. Vào https://vercel.com → New Project → chọn repo.
+3. Ở phần Environment Variables, thêm:
+   - `DATABASE_URL` = connection string Neon ở bước 1.
+4. Deploy.
+
+## Cách dùng
+
+### Mục 1 — Nhập dữ liệu
+- **Sơ đồ vị trí chỗ ngồi**: file .xlsx, mở Excel, gõ số thứ tự chỗ ngồi vào đúng ô tương ứng với vị trí thật (hàng/cột trong sheet = hàng/cột hiển thị trên web). Ô trống = không có chỗ ngồi (lối đi, khoảng trống...).
+- **Thứ tự bốc**: file .xlsx, cột A = số thứ tự bốc, cột B = tên người. Có thể có hoặc không có dòng tiêu đề (dòng nào cột A không phải số sẽ tự động bị bỏ qua).
+- **Hủy thay đổi**: bỏ các file vừa chọn nhưng chưa lưu, quay lại dữ liệu đã lưu gần nhất.
+- **Lưu thay đổi**: ghi dữ liệu vào database và **đặt lại toàn bộ Mục 2** về trạng thái ban đầu theo cấu hình mới.
+- **Reset**: chỉ đặt lại trạng thái xếp chỗ (Mục 2) về ban đầu, giữ nguyên sơ đồ chỗ và thứ tự bốc đã lưu.
+
+### Mục 2 — Xếp chỗ
+- Cột bên trái hiển thị sơ đồ chỗ ngồi theo đúng tọa độ đã nhập; ô nào đã có người sẽ hiển thị tên.
+- Cột bên phải là danh sách tên theo thứ tự bốc. Người chưa xử lý nằm trên cùng, người đã xử lý (đã gán chỗ hoặc bị bỏ qua) sẽ tự động dồn xuống cuối danh sách.
+- Bấm vào tên → popup nhập số chỗ:
+  - **Lưu**: gán người đó vào đúng ô có số trùng khớp, đưa tên xuống cuối danh sách.
+  - **Bỏ qua**: đưa tên xuống cuối danh sách ngay, không gán chỗ.
+  - **Hủy**: đóng popup, không thay đổi gì.
+- Bấm lại vào một tên đã xử lý để sửa lại số chỗ nếu nhập nhầm (popup sẽ hiện sẵn số cũ).
+
+## Cấu trúc dữ liệu
+
+- `config` (bảng Postgres): lưu sơ đồ chỗ (`seats`) và thứ tự bốc gốc (`draw_order`).
+- `state`: lưu trạng thái đang xếp chỗ hiện tại (`queue`, `assignments`) — đây là phần bị Reset tác động.
