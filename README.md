@@ -45,6 +45,13 @@ Mở http://localhost:3000
   - **Hủy**: đóng popup, không thay đổi gì.
 - Bấm lại vào một tên đã xử lý để sửa lại số chỗ nếu nhập nhầm (popup sẽ hiện sẵn số cũ).
 
+### Mục 3 — Nhạc nền
+- Nhập link nhạc (file phát trực tiếp .mp3/.wav/.ogg...) rồi bấm **Tải nhạc**.
+- **Phát/Tạm dừng** và **Replay** (tua về đầu, không tự phát tiếp) chỉ là các nút ra lệnh — nhạc thực sự **chỉ phát trên trang `/display`**, không phát trên trang điều khiển này.
+- Trang `/display` cần người xem bấm nút "🔊 Bật âm thanh" **một lần** khi mở trang (do trình duyệt chặn tự động phát âm thanh); sau đó các lệnh Phát/Tạm dừng/Replay từ trang điều khiển sẽ áp dụng ngay.
+
+> Nếu bạn đã tạo database trước đây, cần chạy lại phần cuối `schema.sql` (tạo bảng `music`) trong Neon SQL Editor để tính năng nhạc nền hoạt động.
+
 ## Cấu trúc dữ liệu
 
 - `config` (bảng Postgres): lưu sơ đồ chỗ (`seats`) và thứ tự bốc gốc (`draw_order`).

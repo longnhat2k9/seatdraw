@@ -10,22 +10,29 @@ export default function DisplayPage() {
   const [queue, setQueue] = useState([]);
   const [highlightSeats, setHighlightSeats] = useState(new Set());
   const [loading, setLoading] = useState(true);
+  const [musicState, setMusicState] = useState({ url: '', is_playing: false, replay_token: 0 });
+  const [audioUnlocked, setAudioUnlocked] = useState(false);
 
   const prevAssignmentsRef = useRef({});
   const timeoutsRef = useRef({});
+  const audioRef = useRef(null);
+  const lastUrlRef = useRef('');
+  const lastReplayTokenRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
 
     async function fetchOnce() {
       try {
-        const [cfg, state] = await Promise.all([
+        const [cfg, state, music] = await Promise.all([
           fetch('/api/config').then((r) => r.json()),
           fetch('/api/state').then((r) => r.json()),
+          fetch('/api/music').then((r) => r.json()),
         ]);
         if (cancelled) return;
 
         setSeats(cfg.seats || []);
+        setMusicState(music);
 
         const newAssignments = state.assignments || {};
         const prevAssignments = prevAssignmentsRef.current;
@@ -77,6 +84,48 @@ export default function DisplayPage() {
     };
   }, []);
 
+  // Điều khiển audio thật dựa trên trạng thái đồng bộ từ server
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !musicState.url) return;
+
+    // Bài nhạc thay đổi -> nạp lại nguồn
+    if (musicState.url !== lastUrlRef.current) {
+      lastUrlRef.current = musicState.url;
+      audio.src = musicState.url;
+      audio.load();
+    }
+
+    // Replay được bấm -> tua về đầu
+    if (musicState.replay_token !== lastReplayTokenRef.current) {
+      lastReplayTokenRef.current = musicState.replay_token;
+      audio.currentTime = 0;
+    }
+
+    if (!audioUnlocked) return;
+
+    if (musicState.is_playing) {
+      audio.play().catch(() => {});
+    } else {
+      audio.pause();
+    }
+  }, [musicState, audioUnlocked]);
+
+  function handleUnlockAudio() {
+    const audio = audioRef.current;
+    setAudioUnlocked(true);
+    if (!audio) return;
+    if (musicState.is_playing) {
+      audio.play().catch(() => {});
+    } else {
+      // "Mở khóa" quyền phát nhạc bằng một cử chỉ của người dùng
+      audio
+        .play()
+        .then(() => audio.pause())
+        .catch(() => {});
+    }
+  }
+
   if (loading) {
     return <div className="p-8 text-center text-gray-500">Đang tải...</div>;
   }
@@ -87,7 +136,21 @@ export default function DisplayPage() {
 
   return (
     <div className="max-w-6xl mx-auto p-4 sm:p-8">
-      <h1 className="text-2xl font-bold text-gray-800 mb-4">Sơ đồ chỗ ngồi</h1>
+      <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
+        <h1 className="text-2xl font-bold text-gray-800">Sơ đồ chỗ ngồi</h1>
+        {musicState.url && !audioUnlocked && (
+          <button
+            type="button"
+            onClick={handleUnlockAudio}
+            className="text-sm px-3 py-1.5 rounded bg-blue-600 text-white hover:bg-blue-700"
+          >
+            🔊 Bật âm thanh
+          </button>
+        )}
+      </div>
+
+      <audio ref={audioRef} />
+
       <SeatGrid seats={seats} assignments={assignments} highlightSeats={highlightSeats} />
 
       <div className="grid sm:grid-cols-2 gap-4 mt-4">
