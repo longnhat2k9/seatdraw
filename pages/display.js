@@ -7,6 +7,7 @@ const HIGHLIGHT_DURATION_MS = 3000;
 export default function DisplayPage() {
   const [seats, setSeats] = useState([]);
   const [assignments, setAssignments] = useState({});
+  const [queue, setQueue] = useState([]);
   const [highlightSeats, setHighlightSeats] = useState(new Set());
   const [loading, setLoading] = useState(true);
 
@@ -59,6 +60,7 @@ export default function DisplayPage() {
 
         prevAssignmentsRef.current = newAssignments;
         setAssignments(newAssignments);
+        setQueue(state.queue || []);
         setLoading(false);
       } catch (err) {
         // bỏ qua lỗi mạng tạm thời, thử lại ở lần poll kế tiếp
@@ -79,10 +81,29 @@ export default function DisplayPage() {
     return <div className="p-8 text-center text-gray-500">Đang tải...</div>;
   }
 
+  const pendingList = queue.filter((p) => p.status === 'pending');
+  const currentTurn = pendingList[0] || null;
+  const nextTurn = pendingList[1] || null;
+
   return (
     <div className="max-w-6xl mx-auto p-4 sm:p-8">
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Sơ đồ chỗ ngồi</h1>
       <SeatGrid seats={seats} assignments={assignments} highlightSeats={highlightSeats} />
+
+      <div className="grid sm:grid-cols-2 gap-4 mt-4">
+        <div className="border rounded bg-white p-4 text-center">
+          <p className="text-sm text-gray-500 mb-1">Lượt bốc hiện tại</p>
+          <p className="text-2xl font-bold text-blue-700 truncate">
+            {currentTurn ? currentTurn.name : '—'}
+          </p>
+        </div>
+        <div className="border rounded bg-white p-4 text-center">
+          <p className="text-sm text-gray-500 mb-1">Lượt bốc tiếp theo</p>
+          <p className="text-2xl font-bold text-gray-700 truncate">
+            {nextTurn ? nextTurn.name : '—'}
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
