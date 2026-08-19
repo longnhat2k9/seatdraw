@@ -45,12 +45,6 @@ Mở http://localhost:3000
   - **Hủy**: đóng popup, không thay đổi gì.
 - Bấm lại vào một tên đã xử lý để sửa lại số chỗ nếu nhập nhầm (popup sẽ hiện sẵn số cũ).
 
-### Mục 3 — Nhạc nền
-- Nhập link nhạc (file phát trực tiếp .mp3/.wav/.ogg...) rồi bấm **Tải nhạc**.
-- Nhạc phát ngay tại trang điều khiển này (loa/thiết bị của người đang thao tác).
-- **Phát/Tạm dừng**: bật/tắt phát nhạc.
-- **Replay**: tua bài về đầu và dừng lại, chờ bấm Phát mới nghe tiếp.
-
 ## Cấu trúc dữ liệu
 
 - `config` (bảng Postgres): lưu sơ đồ chỗ (`seats`) và thứ tự bốc gốc (`draw_order`).
