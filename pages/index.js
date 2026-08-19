@@ -25,23 +25,22 @@ export default function Home() {
   const [message, setMessage] = useState('');
   const [queueCollapsed, setQueueCollapsed] = useState(false);
 
-  // Mục 3: Nhạc nền (chỉ điều khiển, phát thật ở trang /display)
+  // Mục 3: Nhạc nền (phát trực tiếp tại trang điều khiển)
+  const audioRef = useRef(null);
   const [musicUrlInput, setMusicUrlInput] = useState('');
-  const [musicState, setMusicState] = useState({ url: '', is_playing: false, replay_token: 0 });
+  const [audioSrc, setAudioSrc] = useState('');
+  const [isPlaying, setIsPlaying] = useState(false);
 
   async function loadAll() {
     setLoading(true);
-    const [cfgRes, stateRes, musicRes] = await Promise.all([
+    const [cfgRes, stateRes] = await Promise.all([
       fetch('/api/config').then((r) => r.json()),
       fetch('/api/state').then((r) => r.json()),
-      fetch('/api/music').then((r) => r.json()),
     ]);
     setSavedSeats(cfgRes.seats || []);
     setSavedDrawOrder(cfgRes.draw_order || []);
     setQueue(stateRes.queue || []);
     setAssignments(stateRes.assignments || {});
-    setMusicState(musicRes);
-    setMusicUrlInput(musicRes.url || '');
     setLoading(false);
   }
 
@@ -53,13 +52,9 @@ export default function Home() {
   useEffect(() => {
     const timer = setInterval(async () => {
       try {
-        const [stateRes, musicRes] = await Promise.all([
-          fetch('/api/state').then((r) => r.json()),
-          fetch('/api/music').then((r) => r.json()),
-        ]);
+        const stateRes = await fetch('/api/state').then((r) => r.json());
         setQueue(stateRes.queue || []);
         setAssignments(stateRes.assignments || {});
-        setMusicState(musicRes);
       } catch (err) {
         // bỏ qua lỗi mạng tạm thời
       }
@@ -162,39 +157,31 @@ export default function Home() {
     }
   }
 
-  async function handleLoadMusic() {
+  function handleLoadMusic() {
     const url = musicUrlInput.trim();
     if (!url) return;
-    const res = await fetch('/api/music', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'load', url }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setMusicState(data);
-      flash('Đã tải nhạc, đang phát trên trang xem');
+    setAudioSrc(url);
+    setIsPlaying(false);
+  }
+
+  function togglePlay() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (isPlaying) {
+      audio.pause();
+    } else {
+      audio.play().catch(() => {
+        flash('Không phát được nhạc từ link này');
+      });
     }
   }
 
-  async function togglePlay() {
-    const res = await fetch('/api/music', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: musicState.is_playing ? 'pause' : 'play' }),
-    });
-    const data = await res.json();
-    if (res.ok) setMusicState(data);
-  }
-
-  async function handleReplay() {
-    const res = await fetch('/api/music', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'replay' }),
-    });
-    const data = await res.json();
-    if (res.ok) setMusicState(data);
+  function handleReplay() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.pause();
+    audio.currentTime = 0;
+    setIsPlaying(false);
   }
 
   function openPopup(person) {
@@ -357,13 +344,6 @@ export default function Home() {
       {/* MỤC 3 */}
       <section className="space-y-4">
         <h2 className="text-lg font-semibold text-gray-700">Mục 3: Nhạc nền</h2>
-        <p className="text-xs text-gray-500 -mt-2">
-          Nhạc chỉ phát trên{' '}
-          <a href="/display" target="_blank" rel="noreferrer" className="text-blue-600 underline">
-            trang hiển thị riêng
-          </a>
-          , trang điều khiển này chỉ dùng để ra lệnh.
-        </p>
         <div className="bg-white border rounded p-4 max-w-xl space-y-3">
           <div>
             <label className="block font-medium mb-1">Link nhạc</label>
@@ -387,15 +367,21 @@ export default function Home() {
             </p>
           </div>
 
-          {musicState.url && (
+          {audioSrc && (
             <>
-              <p className="text-xs text-gray-500 truncate">Đang tải: {musicState.url}</p>
+              <audio
+                ref={audioRef}
+                src={audioSrc}
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onEnded={() => setIsPlaying(false)}
+              />
               <div className="flex gap-3">
                 <button
                   onClick={togglePlay}
                   className="px-4 py-2 rounded border text-gray-700 hover:bg-gray-100"
                 >
-                  {musicState.is_playing ? '⏸ Tạm dừng' : '▶️ Phát'}
+                  {isPlaying ? '⏸ Tạm dừng' : '▶️ Phát'}
                 </button>
                 <button
                   onClick={handleReplay}
