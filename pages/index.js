@@ -135,6 +135,22 @@ export default function Home() {
     }
   }
 
+  async function handleShuffle() {
+    if (!confirm('Xáo trộn ngẫu nhiên thứ tự những người chưa bốc?')) return;
+    const res = await fetch('/api/state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'shuffle' }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setQueue(data.queue);
+      flash('Đã xáo trộn thứ tự bốc');
+    } else {
+      flash(data.message || data.error || 'Xáo trộn thất bại');
+    }
+  }
+
   function openPopup(person) {
     setPopupError('');
     setPopupPerson(person);
@@ -257,7 +273,16 @@ export default function Home() {
 
       {/* MỤC 2 */}
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-gray-700">Mục 2: Xếp chỗ</h2>
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <h2 className="text-lg font-semibold text-gray-700">Mục 2: Xếp chỗ</h2>
+          <button
+            type="button"
+            onClick={handleShuffle}
+            className="px-3 py-1.5 text-sm rounded border border-purple-400 text-purple-700 hover:bg-purple-50"
+          >
+            🔀 Xáo trộn danh sách bốc
+          </button>
+        </div>
         <div
           className={`grid gap-4 items-start transition-all ${
             queueCollapsed ? 'md:grid-cols-[1fr_auto]' : 'md:grid-cols-[1fr_340px]'

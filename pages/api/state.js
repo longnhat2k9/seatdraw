@@ -35,6 +35,36 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true, queue, assignments: {} });
       }
 
+      if (action === 'shuffle') {
+        const rows = await sql`SELECT queue, assignments FROM state WHERE id = 1`;
+        if (rows.length === 0) return res.status(400).json({ error: 'Chưa có dữ liệu, vui lòng lưu cấu hình ở Mục 1 trước' });
+
+        let queue = rows[0].queue || [];
+        const assignments = rows[0].assignments || {};
+
+        const pendingIndexes = [];
+        queue.forEach((p, i) => {
+          if (p.status === 'pending') pendingIndexes.push(i);
+        });
+
+        const pendingItems = pendingIndexes.map((i) => queue[i]);
+        // Fisher-Yates shuffle
+        for (let i = pendingItems.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pendingItems[i], pendingItems[j]] = [pendingItems[j], pendingItems[i]];
+        }
+        pendingIndexes.forEach((originalIdx, k) => {
+          queue[originalIdx] = pendingItems[k];
+        });
+
+        await sql`
+          UPDATE state SET queue = ${JSON.stringify(queue)}, updated_at = now()
+          WHERE id = 1
+        `;
+
+        return res.status(200).json({ ok: true, queue, assignments });
+      }
+
       if (action === 'assign' || action === 'skip') {
         const { name, seatNumber } = req.body;
         if (!name) return res.status(400).json({ error: 'Thiếu tên' });
