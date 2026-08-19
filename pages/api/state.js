@@ -54,7 +54,7 @@ export default async function handler(req, res) {
           [pendingItems[i], pendingItems[j]] = [pendingItems[j], pendingItems[i]];
         }
         pendingIndexes.forEach((originalIdx, k) => {
-          queue[originalIdx] = pendingItems[k];
+          queue[originalIdx] = { ...pendingItems[k], orderNum: k + 1 };
         });
 
         await sql`
