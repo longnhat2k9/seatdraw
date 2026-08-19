@@ -25,6 +25,12 @@ export default function Home() {
   const [message, setMessage] = useState('');
   const [queueCollapsed, setQueueCollapsed] = useState(false);
 
+  // Mục 3: Nhạc nền
+  const audioRef = useRef(null);
+  const [musicUrlInput, setMusicUrlInput] = useState('');
+  const [audioSrc, setAudioSrc] = useState('');
+  const [isPlaying, setIsPlaying] = useState(false);
+
   async function loadAll() {
     setLoading(true);
     const [cfgRes, stateRes] = await Promise.all([
@@ -149,6 +155,33 @@ export default function Home() {
     } else {
       flash(data.message || data.error || 'Xáo trộn thất bại');
     }
+  }
+
+  function handleLoadMusic() {
+    const url = musicUrlInput.trim();
+    if (!url) return;
+    setAudioSrc(url);
+    setIsPlaying(false);
+  }
+
+  function togglePlay() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (isPlaying) {
+      audio.pause();
+    } else {
+      audio.play().catch(() => {
+        flash('Không phát được nhạc từ link này');
+      });
+    }
+  }
+
+  function handleReplay() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.pause();
+    audio.currentTime = 0;
+    setIsPlaying(false);
   }
 
   function openPopup(person) {
@@ -305,6 +338,60 @@ export default function Home() {
               </div>
             )}
           </div>
+        </div>
+      </section>
+
+      {/* MỤC 3 */}
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold text-gray-700">Mục 3: Nhạc nền</h2>
+        <div className="bg-white border rounded p-4 max-w-xl space-y-3">
+          <div>
+            <label className="block font-medium mb-1">Link nhạc</label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={musicUrlInput}
+                onChange={(e) => setMusicUrlInput(e.target.value)}
+                placeholder="https://.../nhac.mp3"
+                className="flex-1 border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              />
+              <button
+                onClick={handleLoadMusic}
+                className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700"
+              >
+                Tải nhạc
+              </button>
+            </div>
+            <p className="text-xs text-gray-500 mt-1">
+              Dán link file nhạc phát trực tiếp được (.mp3, .wav, .ogg...)
+            </p>
+          </div>
+
+          {audioSrc && (
+            <>
+              <audio
+                ref={audioRef}
+                src={audioSrc}
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onEnded={() => setIsPlaying(false)}
+              />
+              <div className="flex gap-3">
+                <button
+                  onClick={togglePlay}
+                  className="px-4 py-2 rounded border text-gray-700 hover:bg-gray-100"
+                >
+                  {isPlaying ? '⏸ Tạm dừng' : '▶️ Phát'}
+                </button>
+                <button
+                  onClick={handleReplay}
+                  className="px-4 py-2 rounded border text-gray-700 hover:bg-gray-100"
+                >
+                  ⏮ Replay
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </section>
 
