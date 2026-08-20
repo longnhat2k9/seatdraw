@@ -19,20 +19,30 @@ export default async function handler(req, res) {
 
     if (req.method === 'POST') {
       const { seats, draw_order } = req.body;
-      if (!Array.isArray(seats) || !Array.isArray(draw_order)) {
-        return res.status(400).json({ error: 'Dữ liệu không hợp lệ' });
+      if (seats === undefined && draw_order === undefined) {
+        return res.status(400).json({ error: 'Không có dữ liệu để lưu' });
       }
+      if (seats !== undefined && !Array.isArray(seats)) {
+        return res.status(400).json({ error: 'Dữ liệu sơ đồ chỗ ngồi không hợp lệ' });
+      }
+      if (draw_order !== undefined && !Array.isArray(draw_order)) {
+        return res.status(400).json({ error: 'Dữ liệu thứ tự bốc không hợp lệ' });
+      }
+
+      const currentRows = await sql`SELECT seats, draw_order FROM config WHERE id = 1`;
+      const finalSeats = seats !== undefined ? seats : currentRows[0]?.seats || [];
+      const finalDrawOrder = draw_order !== undefined ? draw_order : currentRows[0]?.draw_order || [];
 
       await sql`
         INSERT INTO config (id, seats, draw_order, updated_at)
-        VALUES (1, ${JSON.stringify(seats)}, ${JSON.stringify(draw_order)}, now())
+        VALUES (1, ${JSON.stringify(finalSeats)}, ${JSON.stringify(finalDrawOrder)}, now())
         ON CONFLICT (id) DO UPDATE SET
           seats = EXCLUDED.seats,
           draw_order = EXCLUDED.draw_order,
           updated_at = now()
       `;
 
-      const queue = buildFreshQueue(draw_order);
+      const queue = buildFreshQueue(finalDrawOrder);
       await sql`
         INSERT INTO state (id, queue, assignments, updated_at)
         VALUES (1, ${JSON.stringify(queue)}, ${JSON.stringify({})}, now())
@@ -42,7 +52,7 @@ export default async function handler(req, res) {
           updated_at = now()
       `;
 
-      return res.status(200).json({ ok: true });
+      return res.status(200).json({ ok: true, seats: finalSeats, draw_order: finalDrawOrder });
     }
 
     res.setHeader('Allow', ['GET', 'POST']);

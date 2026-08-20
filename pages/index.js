@@ -12,6 +12,8 @@ export default function Home() {
   // Dữ liệu đang được nhập (chưa lưu)
   const [stagedSeats, setStagedSeats] = useState(null);
   const [stagedDrawOrder, setStagedDrawOrder] = useState(null);
+  const [seatFile, setSeatFile] = useState(null);
+  const [orderFile, setOrderFile] = useState(null);
   const seatFileRef = useRef(null);
   const orderFileRef = useRef(null);
 
@@ -68,6 +70,7 @@ export default function Home() {
     try {
       const { seats } = parseSeatLayoutFile(buf);
       setStagedSeats(seats);
+      setSeatFile(file);
     } catch (err) {
       flash('Không đọc được file sơ đồ chỗ ngồi. Kiểm tra lại định dạng .xlsx');
     }
@@ -80,43 +83,73 @@ export default function Home() {
     try {
       const order = parseDrawOrderFile(buf);
       setStagedDrawOrder(order);
+      setOrderFile(file);
     } catch (err) {
       flash('Không đọc được file thứ tự bốc. Kiểm tra lại định dạng .xlsx');
     }
   }
 
-  function handleCancelChanges() {
-    setStagedSeats(null);
-    setStagedDrawOrder(null);
-    if (seatFileRef.current) seatFileRef.current.value = '';
-    if (orderFileRef.current) orderFileRef.current.value = '';
-    flash('Đã hủy các thay đổi chưa lưu');
+  function handleDownloadFile(file) {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
-  async function handleSaveChanges() {
-    const seatsToSave = stagedSeats ?? savedSeats;
-    const orderToSave = stagedDrawOrder ?? savedDrawOrder;
-
-    if (seatsToSave.length === 0 || orderToSave.length === 0) {
-      flash('Cần có cả sơ đồ chỗ ngồi và thứ tự bốc trước khi lưu');
+  async function handleSaveSeats() {
+    if (!stagedSeats) {
+      flash('Chưa chọn file sơ đồ chỗ ngồi mới');
       return;
     }
-
     const res = await fetch('/api/config', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ seats: seatsToSave, draw_order: orderToSave }),
+      body: JSON.stringify({ seats: stagedSeats }),
     });
-
     if (res.ok) {
       setStagedSeats(null);
-      setStagedDrawOrder(null);
       if (seatFileRef.current) seatFileRef.current.value = '';
-      if (orderFileRef.current) orderFileRef.current.value = '';
       await loadAll();
-      flash('Đã lưu thay đổi. Mục 2 đã được đặt lại theo cấu hình mới.');
+      flash('Đã lưu sơ đồ chỗ ngồi. Mục 2 đã được đặt lại.');
     } else {
       flash('Lưu thất bại, thử lại sau');
+    }
+  }
+
+  async function handleSaveOrder() {
+    if (!stagedDrawOrder) {
+      flash('Chưa chọn file thứ tự bốc mới');
+      return;
+    }
+    const res = await fetch('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ draw_order: stagedDrawOrder }),
+    });
+    if (res.ok) {
+      setStagedDrawOrder(null);
+      if (orderFileRef.current) orderFileRef.current.value = '';
+      await loadAll();
+      flash('Đã lưu thứ tự bốc. Mục 2 đã được đặt lại.');
+    } else {
+      flash('Lưu thất bại, thử lại sau');
+    }
+  }
+
+  function handleCheckReady() {
+    const missing = [];
+    if (savedSeats.length === 0) missing.push('Sơ đồ vị trí chỗ ngồi');
+    if (savedDrawOrder.length === 0) missing.push('Thứ tự bốc');
+
+    if (missing.length === 0) {
+      flash('✅ Đã đủ điều kiện, có thể bắt đầu xếp chỗ!');
+    } else {
+      flash(`❌ Còn thiếu: ${missing.join(', ')}`);
     }
   }
 
@@ -232,6 +265,24 @@ export default function Home() {
             {!stagedSeats && savedSeats.length > 0 && (
               <p className="text-xs text-gray-500 mt-1">Hiện có {savedSeats.length} chỗ đã lưu</p>
             )}
+            <div className="flex gap-2 mt-3">
+              <button
+                type="button"
+                onClick={() => handleDownloadFile(seatFile)}
+                disabled={!seatFile}
+                className="px-3 py-1.5 text-sm rounded border text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                ⬇ Tải file đã upload
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveSeats}
+                disabled={!stagedSeats}
+                className="px-3 py-1.5 text-sm rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Lưu
+              </button>
+            </div>
           </div>
 
           <div className="bg-white border rounded p-4">
@@ -246,27 +297,39 @@ export default function Home() {
             {!stagedDrawOrder && savedDrawOrder.length > 0 && (
               <p className="text-xs text-gray-500 mt-1">Hiện có {savedDrawOrder.length} người đã lưu</p>
             )}
+            <div className="flex gap-2 mt-3">
+              <button
+                type="button"
+                onClick={() => handleDownloadFile(orderFile)}
+                disabled={!orderFile}
+                className="px-3 py-1.5 text-sm rounded border text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                ⬇ Tải file đã upload
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveOrder}
+                disabled={!stagedDrawOrder}
+                className="px-3 py-1.5 text-sm rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Lưu
+              </button>
+            </div>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-3">
           <button
-            onClick={handleCancelChanges}
-            className="px-4 py-2 rounded border text-gray-700 hover:bg-gray-100"
-          >
-            Hủy thay đổi
-          </button>
-          <button
-            onClick={handleSaveChanges}
-            className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700"
-          >
-            Lưu thay đổi
-          </button>
-          <button
             onClick={handleReset}
             className="px-4 py-2 rounded border border-red-400 text-red-600 hover:bg-red-50"
           >
             Reset
+          </button>
+          <button
+            onClick={handleCheckReady}
+            className="px-4 py-2 rounded bg-green-600 text-white hover:bg-green-700"
+          >
+            Kiểm tra điều kiện bắt đầu
           </button>
         </div>
       </section>
