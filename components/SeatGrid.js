@@ -2,7 +2,7 @@ export default function SeatGrid({ seats, assignments, highlightSeats }) {
   if (!seats || seats.length === 0) {
     return (
       <div className="text-sm text-gray-500 italic p-4 border rounded bg-white">
-        Chưa có sơ đồ chỗ ngồi. Hãy nhập file ở Mục 1 và bấm "Lưu thay đổi".
+        Chưa có sơ đồ chỗ ngồi. Hãy nhập file ở Mục 1 và bấm "Lưu".
       </div>
     );
   }
@@ -24,7 +24,10 @@ export default function SeatGrid({ seats, assignments, highlightSeats }) {
   }
 
   return (
-    <div className="border rounded bg-white p-3">
+    <div
+      className="border rounded bg-white p-3 resize overflow-auto"
+      style={{ minWidth: 280, minHeight: 220, width: '100%', height: 480 }}
+    >
       <div
         className="grid gap-1 w-full"
         style={{ gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))` }}
