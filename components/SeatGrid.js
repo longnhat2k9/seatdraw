@@ -61,6 +61,7 @@ export default function SeatGrid({ seats, assignments, highlightSeats }) {
   const maxRow = Math.max(...seats.map((s) => s.row));
   const maxCol = Math.max(...seats.map((s) => s.col));
   const colCount = maxCol + 1;
+  const rowCount = maxRow + 1;
 
   const grid = {};
   seats.forEach((s) => {
@@ -86,8 +87,11 @@ export default function SeatGrid({ seats, assignments, highlightSeats }) {
       }}
     >
       <div
-        className="grid gap-1 w-full"
-        style={{ gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))` }}
+        className="grid gap-1 w-full h-full"
+        style={{
+          gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${rowCount}, minmax(0, 1fr))`,
+        }}
       >
         {cells.map(({ r, c, number }) => {
           if (number === undefined) {
@@ -98,7 +102,7 @@ export default function SeatGrid({ seats, assignments, highlightSeats }) {
           return (
             <div
               key={`${r}-${c}`}
-              className={`seat-cell rounded border border-gray-200 flex flex-col items-start px-2 py-1 transition-colors duration-500 ${
+              className={`seat-cell rounded border border-gray-200 flex flex-col items-start justify-center px-2 py-1 transition-colors duration-500 ${
                 isHighlighted ? 'bg-blue-200 border-blue-400' : name ? 'bg-green-50' : 'bg-white'
               }`}
             >
