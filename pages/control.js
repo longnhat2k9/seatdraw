@@ -26,6 +26,45 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
   const [queueCollapsed, setQueueCollapsed] = useState(false);
+  const [highlightSeats, setHighlightSeats] = useState(new Set());
+
+  const prevAssignmentsRef = useRef({});
+  const highlightTimeoutsRef = useRef({});
+  const HIGHLIGHT_DURATION_MS = 3000;
+
+  // Cập nhật assignments + tự phát hiện ô vừa được điền tên để nháy xanh 3s
+  function applyAssignments(newAssignments) {
+    const prevAssignments = prevAssignmentsRef.current;
+    const newlyFilled = Object.keys(newAssignments).filter(
+      (seatKey) => newAssignments[seatKey] && !prevAssignments[seatKey]
+    );
+
+    if (newlyFilled.length > 0) {
+      setHighlightSeats((prev) => {
+        const next = new Set(prev);
+        newlyFilled.forEach((k) => next.add(Number(k)));
+        return next;
+      });
+
+      newlyFilled.forEach((seatKey) => {
+        const numKey = Number(seatKey);
+        if (highlightTimeoutsRef.current[numKey]) {
+          clearTimeout(highlightTimeoutsRef.current[numKey]);
+        }
+        highlightTimeoutsRef.current[numKey] = setTimeout(() => {
+          setHighlightSeats((prev) => {
+            const next = new Set(prev);
+            next.delete(numKey);
+            return next;
+          });
+          delete highlightTimeoutsRef.current[numKey];
+        }, HIGHLIGHT_DURATION_MS);
+      });
+    }
+
+    prevAssignmentsRef.current = newAssignments;
+    setAssignments(newAssignments);
+  }
 
   async function loadAll() {
     setLoading(true);
@@ -36,6 +75,7 @@ export default function Home() {
     setSavedSeats(cfgRes.seats || []);
     setSavedDrawOrder(cfgRes.draw_order || []);
     setQueue(stateRes.queue || []);
+    prevAssignmentsRef.current = stateRes.assignments || {};
     setAssignments(stateRes.assignments || {});
     setLoading(false);
   }
@@ -44,13 +84,19 @@ export default function Home() {
     loadAll();
   }, []);
 
+  useEffect(() => {
+    return () => {
+      Object.values(highlightTimeoutsRef.current).forEach(clearTimeout);
+    };
+  }, []);
+
   // Polling realtime: đồng bộ khi có người khác cùng thao tác
   useEffect(() => {
     const timer = setInterval(async () => {
       try {
         const stateRes = await fetch('/api/state').then((r) => r.json());
         setQueue(stateRes.queue || []);
-        setAssignments(stateRes.assignments || {});
+        applyAssignments(stateRes.assignments || {});
       } catch (err) {
         // bỏ qua lỗi mạng tạm thời
       }
@@ -163,6 +209,10 @@ export default function Home() {
     const data = await res.json();
     if (res.ok) {
       setQueue(data.queue);
+      Object.values(highlightTimeoutsRef.current).forEach(clearTimeout);
+      highlightTimeoutsRef.current = {};
+      setHighlightSeats(new Set());
+      prevAssignmentsRef.current = data.assignments;
       setAssignments(data.assignments);
       flash('Đã đặt lại trạng thái xếp chỗ');
     }
@@ -206,7 +256,7 @@ export default function Home() {
       return;
     }
     setQueue(data.queue);
-    setAssignments(data.assignments);
+    applyAssignments(data.assignments);
     setPopupPerson(null);
   }
 
@@ -219,7 +269,7 @@ export default function Home() {
     const data = await res.json();
     if (res.ok) {
       setQueue(data.queue);
-      setAssignments(data.assignments);
+      applyAssignments(data.assignments);
       setPopupPerson(null);
     }
   }
@@ -351,7 +401,7 @@ export default function Home() {
             queueCollapsed ? 'md:grid-cols-[1fr_auto]' : 'md:grid-cols-[1fr_340px]'
           }`}
         >
-          <SeatGrid seats={savedSeats} assignments={assignments} />
+          <SeatGrid seats={savedSeats} assignments={assignments} highlightSeats={highlightSeats} />
 
           <div className="flex md:items-start gap-2">
             <button
