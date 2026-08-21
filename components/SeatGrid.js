@@ -1,4 +1,55 @@
+import { useRef, useState } from 'react';
+
+const DEFAULT_WIDTH = '100%';
+const DEFAULT_HEIGHT = 480;
+const MIN_WIDTH = 280;
+const MIN_HEIGHT = 220;
+
 export default function SeatGrid({ seats, assignments, highlightSeats }) {
+  const containerRef = useRef(null);
+  const dragRef = useRef(null);
+  const [size, setSize] = useState({ width: null, height: DEFAULT_HEIGHT });
+
+  function handleDragStart(e) {
+    e.preventDefault();
+    const container = containerRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    const point = e.touches ? e.touches[0] : e;
+
+    dragRef.current = {
+      startX: point.clientX,
+      startY: point.clientY,
+      startWidth: rect.width,
+      startHeight: rect.height,
+    };
+
+    window.addEventListener('mousemove', handleDragMove);
+    window.addEventListener('mouseup', handleDragEnd);
+    window.addEventListener('touchmove', handleDragMove, { passive: false });
+    window.addEventListener('touchend', handleDragEnd);
+  }
+
+  function handleDragMove(e) {
+    if (!dragRef.current) return;
+    if (e.touches) e.preventDefault();
+    const point = e.touches ? e.touches[0] : e;
+    const { startX, startY, startWidth, startHeight } = dragRef.current;
+
+    const newWidth = Math.max(MIN_WIDTH, startWidth + (point.clientX - startX));
+    const newHeight = Math.max(MIN_HEIGHT, startHeight + (point.clientY - startY));
+
+    setSize({ width: newWidth, height: newHeight });
+  }
+
+  function handleDragEnd() {
+    dragRef.current = null;
+    window.removeEventListener('mousemove', handleDragMove);
+    window.removeEventListener('mouseup', handleDragEnd);
+    window.removeEventListener('touchmove', handleDragMove);
+    window.removeEventListener('touchend', handleDragEnd);
+  }
+
   if (!seats || seats.length === 0) {
     return (
       <div className="text-sm text-gray-500 italic p-4 border rounded bg-white">
@@ -25,8 +76,14 @@ export default function SeatGrid({ seats, assignments, highlightSeats }) {
 
   return (
     <div
-      className="border rounded bg-white p-3 resize overflow-auto"
-      style={{ minWidth: 280, minHeight: 220, width: '100%', height: 480 }}
+      ref={containerRef}
+      className="relative border rounded bg-white p-3 overflow-auto"
+      style={{
+        width: size.width ?? DEFAULT_WIDTH,
+        height: size.height,
+        minWidth: MIN_WIDTH,
+        minHeight: MIN_HEIGHT,
+      }}
     >
       <div
         className="grid gap-1 w-full"
@@ -54,6 +111,22 @@ export default function SeatGrid({ seats, assignments, highlightSeats }) {
             </div>
           );
         })}
+      </div>
+
+      {/* Tay kéo co giãn kích thước - hoạt động cả chuột lẫn chạm trên điện thoại */}
+      <div
+        onMouseDown={handleDragStart}
+        onTouchStart={handleDragStart}
+        className="absolute bottom-0 right-0 w-6 h-6 flex items-end justify-end p-0.5 cursor-nwse-resize touch-none select-none"
+        style={{ touchAction: 'none' }}
+        title="Kéo để thay đổi kích thước bảng"
+      >
+        <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 text-gray-400">
+          <path
+            fill="currentColor"
+            d="M14 14H12V12H14V14ZM14 10H12V8H14V10ZM10 14H8V12H10V14ZM14 6H12V4H14V6ZM10 10H8V8H10V10ZM6 14H4V12H6V14Z"
+          />
+        </svg>
       </div>
     </div>
   );
