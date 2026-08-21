@@ -17,7 +17,8 @@ cp .env.example .env.local   # rồi dán DATABASE_URL vào
 npm run dev
 ```
 
-Mở http://localhost:3000
+Mở http://localhost:3000 → đây là **trang chỉ xem** (dành cho người ngoài/khán giả).
+Mở http://localhost:3000/control → đây là **trang điều khiển** (dành cho người vận hành, nhập dữ liệu và xếp chỗ).
 
 ## 3. Deploy lên Vercel
 
@@ -26,8 +27,11 @@ Mở http://localhost:3000
 3. Ở phần Environment Variables, thêm:
    - `DATABASE_URL` = connection string Neon ở bước 1.
 4. Deploy.
+5. Sau khi deploy, tên miền gốc (vd. `https://ten-du-an.vercel.app`) là **trang chỉ xem**; thêm `/control` vào cuối (vd. `https://ten-du-an.vercel.app/control`) để vào **trang điều khiển**.
 
 ## Cách dùng
+
+Truy cập **`/control`** để thao tác:
 
 ### Mục 1 — Nhập dữ liệu
 - **Sơ đồ vị trí chỗ ngồi**: file .xlsx, mở Excel, gõ số thứ tự chỗ ngồi vào đúng ô tương ứng với vị trí thật (hàng/cột trong sheet = hàng/cột hiển thị trên web). Ô trống = không có chỗ ngồi (lối đi, khoảng trống...).
