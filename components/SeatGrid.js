@@ -102,16 +102,12 @@ export default function SeatGrid({ seats, assignments, highlightSeats }) {
           return (
             <div
               key={`${r}-${c}`}
-              className={`seat-cell rounded border border-gray-200 flex flex-col items-start justify-center px-2 py-1 transition-colors duration-500 ${
+              className={`seat-cell rounded border border-gray-200 flex flex-col items-center justify-center text-center px-1.5 py-1 transition-colors duration-500 ${
                 isHighlighted ? 'bg-blue-200 border-blue-400' : name ? 'bg-green-50' : 'bg-white'
               }`}
             >
-              <span className="text-sm text-gray-700">{!name && number}</span>
-              {name && (
-                <span className="text-sm font-medium text-gray-900 leading-snug whitespace-normal break-words mt-0.5">
-                  {name}
-                </span>
-              )}
+              <span className="seat-number text-gray-700">{!name && number}</span>
+              {name && <span className="seat-name font-medium text-gray-900">{name}</span>}
             </div>
           );
         })}
