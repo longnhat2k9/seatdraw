@@ -26,6 +26,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
   const [queueCollapsed, setQueueCollapsed] = useState(false);
+  const [showTurnBoxes, setShowTurnBoxes] = useState(true);
   const [highlightSeats, setHighlightSeats] = useState(new Set());
 
   const prevAssignmentsRef = useRef({});
@@ -278,6 +279,10 @@ export default function Home() {
     return <div className="p-8 text-center text-gray-500">Đang tải...</div>;
   }
 
+  const pendingList = queue.filter((p) => p.status === 'pending');
+  const currentTurn = pendingList[0] || null;
+  const nextTurn = pendingList[1] || null;
+
   return (
     <div className="max-w-6xl mx-auto p-4 sm:p-8 space-y-10">
       <div className="flex items-center justify-between flex-wrap gap-3">
@@ -395,6 +400,13 @@ export default function Home() {
           >
             🔀 Xáo trộn danh sách bốc
           </button>
+          <button
+            type="button"
+            onClick={() => setShowTurnBoxes((v) => !v)}
+            className="px-3 py-1.5 text-sm rounded border border-blue-400 text-blue-700 hover:bg-blue-50"
+          >
+            {showTurnBoxes ? 'Ẩn' : 'Hiện'} lượt bốc hiện tại / tiếp theo
+          </button>
         </div>
         <div
           className={`grid gap-4 items-start transition-all ${
@@ -419,6 +431,23 @@ export default function Home() {
             )}
           </div>
         </div>
+
+        {showTurnBoxes && (
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="border rounded bg-white p-4 text-center">
+              <p className="text-sm text-gray-500 mb-1">Lượt bốc hiện tại</p>
+              <p className="text-2xl font-bold text-blue-700 truncate">
+                {currentTurn ? currentTurn.name : '—'}
+              </p>
+            </div>
+            <div className="border rounded bg-white p-4 text-center">
+              <p className="text-sm text-gray-500 mb-1">Lượt bốc tiếp theo</p>
+              <p className="text-2xl font-bold text-gray-700 truncate">
+                {nextTurn ? nextTurn.name : '—'}
+              </p>
+            </div>
+          </div>
+        )}
       </section>
 
       <AssignPopup
