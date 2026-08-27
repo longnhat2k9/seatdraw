@@ -10,6 +10,7 @@ export default function DisplayPage() {
   const [queue, setQueue] = useState([]);
   const [highlightSeats, setHighlightSeats] = useState(new Set());
   const [loading, setLoading] = useState(true);
+  const [showTurnBoxes, setShowTurnBoxes] = useState(true);
 
   const prevAssignmentsRef = useRef({});
   const timeoutsRef = useRef({});
@@ -19,13 +20,15 @@ export default function DisplayPage() {
 
     async function fetchOnce() {
       try {
-        const [cfg, state] = await Promise.all([
+        const [cfg, state, settings] = await Promise.all([
           fetch('/api/config').then((r) => r.json()),
           fetch('/api/state').then((r) => r.json()),
+          fetch('/api/settings').then((r) => r.json()),
         ]);
         if (cancelled) return;
 
         setSeats(cfg.seats || []);
+        setShowTurnBoxes(settings.show_turn_boxes);
 
         const newAssignments = state.assignments || {};
         const prevAssignments = prevAssignmentsRef.current;
@@ -90,20 +93,22 @@ export default function DisplayPage() {
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Sơ đồ chỗ ngồi</h1>
       <SeatGrid seats={seats} assignments={assignments} highlightSeats={highlightSeats} />
 
-      <div className="grid sm:grid-cols-2 gap-4 mt-4">
-        <div className="border rounded bg-white p-4 text-center">
-          <p className="text-sm text-gray-500 mb-1">Lượt bốc hiện tại</p>
-          <p className="text-2xl font-bold text-blue-700 truncate">
-            {currentTurn ? currentTurn.name : '—'}
-          </p>
+      {showTurnBoxes && (
+        <div className="grid sm:grid-cols-2 gap-4 mt-4">
+          <div className="border rounded bg-white p-4 text-center">
+            <p className="text-sm text-gray-500 mb-1">Lượt bốc hiện tại</p>
+            <p className="text-2xl font-bold text-blue-700 truncate">
+              {currentTurn ? currentTurn.name : '—'}
+            </p>
+          </div>
+          <div className="border rounded bg-white p-4 text-center">
+            <p className="text-sm text-gray-500 mb-1">Lượt bốc tiếp theo</p>
+            <p className="text-2xl font-bold text-gray-700 truncate">
+              {nextTurn ? nextTurn.name : '—'}
+            </p>
+          </div>
         </div>
-        <div className="border rounded bg-white p-4 text-center">
-          <p className="text-sm text-gray-500 mb-1">Lượt bốc tiếp theo</p>
-          <p className="text-2xl font-bold text-gray-700 truncate">
-            {nextTurn ? nextTurn.name : '—'}
-          </p>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

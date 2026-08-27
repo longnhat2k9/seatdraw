@@ -50,8 +50,12 @@ Truy cập **`/control`** để thao tác:
   - **Bỏ qua**: đưa tên xuống cuối danh sách ngay, không gán chỗ.
   - **Hủy**: đóng popup, không thay đổi gì.
 - Bấm lại vào một tên đã xử lý để sửa lại số chỗ nếu nhập nhầm (popup sẽ hiện sẵn số cũ).
+- **🔀 Xáo trộn danh sách bốc**: xáo trộn ngẫu nhiên thứ tự những người chưa bốc.
+- **Ẩn/Hiện lượt bốc hiện tại / tiếp theo (trang xem)**: nút này nằm ở trang điều khiển nhưng chỉ tác động tới 2 ô "Lượt bốc hiện tại / Lượt bốc tiếp theo" ở **trang xem** (`/`) — trang điều khiển không hiển thị 2 ô đó.
 
 ## Cấu trúc dữ liệu
 
 - `config` (bảng Postgres): lưu sơ đồ chỗ (`seats`) và thứ tự bốc gốc (`draw_order`).
 - `state`: lưu trạng thái đang xếp chỗ hiện tại (`queue`, `assignments`) — đây là phần bị Reset tác động.
+- `settings`: lưu các tùy chọn hiển thị dùng chung, ví dụ `show_turn_boxes` (ẩn/hiện 2 ô lượt bốc ở trang xem).
+

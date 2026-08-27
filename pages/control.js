@@ -69,15 +69,17 @@ export default function Home() {
 
   async function loadAll() {
     setLoading(true);
-    const [cfgRes, stateRes] = await Promise.all([
+    const [cfgRes, stateRes, settingsRes] = await Promise.all([
       fetch('/api/config').then((r) => r.json()),
       fetch('/api/state').then((r) => r.json()),
+      fetch('/api/settings').then((r) => r.json()),
     ]);
     setSavedSeats(cfgRes.seats || []);
     setSavedDrawOrder(cfgRes.draw_order || []);
     setQueue(stateRes.queue || []);
     prevAssignmentsRef.current = stateRes.assignments || {};
     setAssignments(stateRes.assignments || {});
+    setShowTurnBoxes(settingsRes.show_turn_boxes);
     setLoading(false);
   }
 
@@ -95,9 +97,13 @@ export default function Home() {
   useEffect(() => {
     const timer = setInterval(async () => {
       try {
-        const stateRes = await fetch('/api/state').then((r) => r.json());
+        const [stateRes, settingsRes] = await Promise.all([
+          fetch('/api/state').then((r) => r.json()),
+          fetch('/api/settings').then((r) => r.json()),
+        ]);
         setQueue(stateRes.queue || []);
         applyAssignments(stateRes.assignments || {});
+        setShowTurnBoxes(settingsRes.show_turn_boxes);
       } catch (err) {
         // bỏ qua lỗi mạng tạm thời
       }
@@ -235,6 +241,20 @@ export default function Home() {
     }
   }
 
+  async function handleToggleTurnBoxes() {
+    const next = !showTurnBoxes;
+    setShowTurnBoxes(next); // cập nhật ngay trên UI cho mượt
+    const res = await fetch('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ show_turn_boxes: next }),
+    });
+    if (!res.ok) {
+      setShowTurnBoxes(!next); // rollback nếu lưu thất bại
+      flash('Không cập nhật được, thử lại sau');
+    }
+  }
+
   function openPopup(person) {
     setPopupError('');
     setPopupPerson(person);
@@ -278,10 +298,6 @@ export default function Home() {
   if (loading) {
     return <div className="p-8 text-center text-gray-500">Đang tải...</div>;
   }
-
-  const pendingList = queue.filter((p) => p.status === 'pending');
-  const currentTurn = pendingList[0] || null;
-  const nextTurn = pendingList[1] || null;
 
   return (
     <div className="max-w-6xl mx-auto p-4 sm:p-8 space-y-10">
@@ -402,10 +418,10 @@ export default function Home() {
           </button>
           <button
             type="button"
-            onClick={() => setShowTurnBoxes((v) => !v)}
+            onClick={handleToggleTurnBoxes}
             className="px-3 py-1.5 text-sm rounded border border-blue-400 text-blue-700 hover:bg-blue-50"
           >
-            {showTurnBoxes ? 'Ẩn' : 'Hiện'} lượt bốc hiện tại / tiếp theo
+            {showTurnBoxes ? 'Ẩn' : 'Hiện'} lượt bốc hiện tại / tiếp theo (trang xem)
           </button>
         </div>
         <div
@@ -431,23 +447,6 @@ export default function Home() {
             )}
           </div>
         </div>
-
-        {showTurnBoxes && (
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="border rounded bg-white p-4 text-center">
-              <p className="text-sm text-gray-500 mb-1">Lượt bốc hiện tại</p>
-              <p className="text-2xl font-bold text-blue-700 truncate">
-                {currentTurn ? currentTurn.name : '—'}
-              </p>
-            </div>
-            <div className="border rounded bg-white p-4 text-center">
-              <p className="text-sm text-gray-500 mb-1">Lượt bốc tiếp theo</p>
-              <p className="text-2xl font-bold text-gray-700 truncate">
-                {nextTurn ? nextTurn.name : '—'}
-              </p>
-            </div>
-          </div>
-        )}
       </section>
 
       <AssignPopup
