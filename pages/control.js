@@ -12,8 +12,6 @@ export default function Home() {
   // Dữ liệu đang được nhập (chưa lưu)
   const [stagedSeats, setStagedSeats] = useState(null);
   const [stagedDrawOrder, setStagedDrawOrder] = useState(null);
-  const [seatFile, setSeatFile] = useState(null);
-  const [orderFile, setOrderFile] = useState(null);
   const seatFileRef = useRef(null);
   const orderFileRef = useRef(null);
 
@@ -123,7 +121,6 @@ export default function Home() {
     try {
       const { seats } = parseSeatLayoutFile(buf);
       setStagedSeats(seats);
-      setSeatFile(file);
     } catch (err) {
       flash('Không đọc được file sơ đồ chỗ ngồi. Kiểm tra lại định dạng .xlsx');
     }
@@ -136,22 +133,9 @@ export default function Home() {
     try {
       const order = parseDrawOrderFile(buf);
       setStagedDrawOrder(order);
-      setOrderFile(file);
     } catch (err) {
       flash('Không đọc được file thứ tự bốc. Kiểm tra lại định dạng .xlsx');
     }
-  }
-
-  function handleDownloadFile(file) {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = file.name;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
   }
 
   async function handleSaveSeats() {
@@ -336,15 +320,7 @@ export default function Home() {
             {!stagedSeats && savedSeats.length > 0 && (
               <p className="text-xs text-gray-500 mt-1">Hiện có {savedSeats.length} chỗ đã lưu</p>
             )}
-            <div className="flex gap-2 mt-3">
-              <button
-                type="button"
-                onClick={() => handleDownloadFile(seatFile)}
-                disabled={!seatFile}
-                className="px-3 py-1.5 text-sm rounded border text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                ⬇ Tải file đã upload
-              </button>
+            <div className="mt-3">
               <button
                 type="button"
                 onClick={handleSaveSeats}
@@ -368,15 +344,7 @@ export default function Home() {
             {!stagedDrawOrder && savedDrawOrder.length > 0 && (
               <p className="text-xs text-gray-500 mt-1">Hiện có {savedDrawOrder.length} người đã lưu</p>
             )}
-            <div className="flex gap-2 mt-3">
-              <button
-                type="button"
-                onClick={() => handleDownloadFile(orderFile)}
-                disabled={!orderFile}
-                className="px-3 py-1.5 text-sm rounded border text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                ⬇ Tải file đã upload
-              </button>
+            <div className="mt-3">
               <button
                 type="button"
                 onClick={handleSaveOrder}
