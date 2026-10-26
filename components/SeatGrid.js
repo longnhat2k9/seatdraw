@@ -119,15 +119,22 @@ export default function SeatGrid({ seats, assignments, highlightSeats }) {
           );
         })}
 
-        {/* Ô vừa được xếp chỗ: dãn ra che hết các ô cùng hàng, hiển thị tên thay cho số ghế */}
+        {/* Ô vừa được xếp chỗ: dãn ra che hết các ô cùng bàn (cùng hàng, liền nhau), hiển thị tên thay cho số ghế */}
         {cells.map(({ r, c, number }) => {
           if (number === undefined || !highlightSeats?.has?.(number)) return null;
           const name = assignments[String(number)];
           if (!name) return null;
+
+          // "Bàn" = dãy ô có số liền nhau trên cùng hàng, bị ngắt bởi ô trống (lối đi)
+          let start = c;
+          let end = c;
+          while (start > 0 && grid[`${r}-${start - 1}`] !== undefined) start--;
+          while (end < maxCol && grid[`${r}-${end + 1}`] !== undefined) end++;
+
           return (
             <div
               key={`hl-${r}-${c}`}
-              style={{ gridRow: r + 1, gridColumn: '1 / -1', zIndex: 10 }}
+              style={{ gridRow: r + 1, gridColumn: `${start + 1} / ${end + 2}`, zIndex: 10 }}
               className="seat-cell seat-expanded rounded border border-blue-400 bg-blue-200 flex items-center justify-center text-center px-3 shadow-md"
             >
               <span className="seat-name-big font-semibold text-gray-900">{name}</span>
