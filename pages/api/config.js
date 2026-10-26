@@ -18,7 +18,37 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
-      const { seats, draw_order } = req.body;
+      const { seats, draw_order, swap } = req.body;
+
+      if (swap !== undefined) {
+        const a = Number(swap?.a);
+        const b = Number(swap?.b);
+        if (swap?.a === '' || swap?.b === '' || !Number.isFinite(a) || !Number.isFinite(b)) {
+          return res.status(400).json({ message: 'Vui lòng nhập đủ 2 số ghế hợp lệ' });
+        }
+        if (a === b) {
+          return res.status(400).json({ message: 'Hai số ghế phải khác nhau' });
+        }
+
+        const rows = await sql`SELECT seats FROM config WHERE id = 1`;
+        const currentSeats = rows[0]?.seats || [];
+        const idxA = currentSeats.findIndex((s) => Number(s.number) === a);
+        const idxB = currentSeats.findIndex((s) => Number(s.number) === b);
+        if (idxA === -1 || idxB === -1) {
+          const missing = [idxA === -1 ? a : null, idxB === -1 ? b : null].filter((x) => x !== null);
+          return res.status(400).json({ message: `Ghế ${missing.join(', ')} không tồn tại` });
+        }
+
+        const newSeats = currentSeats.map((s, i) => {
+          if (i === idxA) return { ...s, number: b };
+          if (i === idxB) return { ...s, number: a };
+          return s;
+        });
+
+        await sql`UPDATE config SET seats = ${JSON.stringify(newSeats)}, updated_at = now() WHERE id = 1`;
+        return res.status(200).json({ ok: true, seats: newSeats });
+      }
+
       if (seats === undefined && draw_order === undefined) {
         return res.status(400).json({ error: 'Không có dữ liệu để lưu' });
       }

@@ -24,6 +24,8 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
   const [queueCollapsed, setQueueCollapsed] = useState(false);
+  const [swapA, setSwapA] = useState('');
+  const [swapB, setSwapB] = useState('');
   const [showTurnBoxes, setShowTurnBoxes] = useState(true);
   const [highlightSeats, setHighlightSeats] = useState(new Set());
 
@@ -175,6 +177,23 @@ export default function Home() {
       flash('Đã lưu thứ tự bốc. Mục 2 đã được đặt lại.');
     } else {
       flash('Lưu thất bại, thử lại sau');
+    }
+  }
+
+  async function handleSwapSeats() {
+    const res = await fetch('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ swap: { a: swapA, b: swapB } }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setSavedSeats(data.seats);
+      flash(`Đã hoán đổi số ghế ${swapA} và ${swapB}`);
+      setSwapA('');
+      setSwapB('');
+    } else {
+      flash(data.message || data.error || 'Hoán đổi thất bại');
     }
   }
 
@@ -354,6 +373,37 @@ export default function Home() {
                 Lưu
               </button>
             </div>
+          </div>
+        </div>
+
+        <div className="bg-white border rounded p-4 max-w-xl">
+          <label className="block font-medium mb-1">Hoán đổi số ghế</label>
+          <p className="text-xs text-gray-500 mb-2">
+            Nhập số của 2 ô trên sơ đồ để đổi số cho nhau.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="number"
+              value={swapA}
+              onChange={(e) => setSwapA(e.target.value)}
+              placeholder="Ô số"
+              className="w-24 border rounded px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-400"
+            />
+            <span className="text-gray-500">⇄</span>
+            <input
+              type="number"
+              value={swapB}
+              onChange={(e) => setSwapB(e.target.value)}
+              placeholder="Ô số"
+              className="w-24 border rounded px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-400"
+            />
+            <button
+              type="button"
+              onClick={handleSwapSeats}
+              className="px-3 py-1.5 text-sm rounded bg-blue-600 text-white hover:bg-blue-700"
+            >
+              Hoán đổi
+            </button>
           </div>
         </div>
 
