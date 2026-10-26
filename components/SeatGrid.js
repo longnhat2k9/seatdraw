@@ -95,19 +95,42 @@ export default function SeatGrid({ seats, assignments, highlightSeats }) {
       >
         {cells.map(({ r, c, number }) => {
           if (number === undefined) {
-            return <div key={`${r}-${c}`} className="seat-cell" />;
+            return (
+              <div
+                key={`${r}-${c}`}
+                className="seat-cell"
+                style={{ gridRow: r + 1, gridColumn: c + 1 }}
+              />
+            );
           }
           const name = assignments[String(number)];
           const isHighlighted = highlightSeats?.has?.(number);
           return (
             <div
               key={`${r}-${c}`}
+              style={{ gridRow: r + 1, gridColumn: c + 1 }}
               className={`seat-cell rounded border border-gray-200 flex flex-col items-center justify-center text-center px-1.5 py-1 transition-colors duration-500 ${
                 isHighlighted ? 'bg-blue-200 border-blue-400' : name ? 'bg-green-50' : 'bg-white'
               }`}
             >
               <span className="seat-number text-gray-700">{!name && number}</span>
               {name && <span className="seat-name font-medium text-gray-900">{name}</span>}
+            </div>
+          );
+        })}
+
+        {/* Ô vừa được xếp chỗ: dãn ra che hết các ô cùng hàng, hiển thị tên thay cho số ghế */}
+        {cells.map(({ r, c, number }) => {
+          if (number === undefined || !highlightSeats?.has?.(number)) return null;
+          const name = assignments[String(number)];
+          if (!name) return null;
+          return (
+            <div
+              key={`hl-${r}-${c}`}
+              style={{ gridRow: r + 1, gridColumn: '1 / -1', zIndex: 10 }}
+              className="seat-cell seat-expanded rounded border border-blue-400 bg-blue-200 flex items-center justify-center text-center px-3 shadow-md"
+            >
+              <span className="seat-name-big font-semibold text-gray-900">{name}</span>
             </div>
           );
         })}

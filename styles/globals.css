@@ -28,3 +28,29 @@ body {
   word-break: break-word;
 }
 
+
+.seat-expanded {
+  animation: seat-expand 250ms ease-out;
+}
+
+.seat-name-big {
+  font-size: clamp(14px, 3cqi, 30px);
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+}
+
+@keyframes seat-expand {
+  from {
+    opacity: 0.4;
+    transform: scaleX(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
