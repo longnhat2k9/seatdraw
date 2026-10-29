@@ -11,6 +11,7 @@ export default function DisplayPage() {
   const [highlightSeats, setHighlightSeats] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [showTurnBoxes, setShowTurnBoxes] = useState(true);
+  const [expandSeats, setExpandSeats] = useState(true);
 
   const prevAssignmentsRef = useRef({});
   const timeoutsRef = useRef({});
@@ -29,6 +30,7 @@ export default function DisplayPage() {
 
         setSeats(cfg.seats || []);
         setShowTurnBoxes(settings.show_turn_boxes);
+        setExpandSeats(settings.expand_seats !== false);
 
         const newAssignments = state.assignments || {};
         const prevAssignments = prevAssignmentsRef.current;
@@ -91,7 +93,12 @@ export default function DisplayPage() {
   return (
     <div className="max-w-6xl mx-auto p-4 sm:p-8">
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Sơ đồ chỗ ngồi</h1>
-      <SeatGrid seats={seats} assignments={assignments} highlightSeats={highlightSeats} />
+      <SeatGrid
+        seats={seats}
+        assignments={assignments}
+        highlightSeats={highlightSeats}
+        expandEnabled={expandSeats}
+      />
 
       {showTurnBoxes && (
         <div className="grid sm:grid-cols-2 gap-4 mt-4">

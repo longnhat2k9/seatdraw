@@ -27,6 +27,7 @@ export default function Home() {
   const [swapA, setSwapA] = useState('');
   const [swapB, setSwapB] = useState('');
   const [showTurnBoxes, setShowTurnBoxes] = useState(true);
+  const [expandSeats, setExpandSeats] = useState(true);
   const [highlightSeats, setHighlightSeats] = useState(new Set());
 
   const prevAssignmentsRef = useRef({});
@@ -80,6 +81,7 @@ export default function Home() {
     prevAssignmentsRef.current = stateRes.assignments || {};
     setAssignments(stateRes.assignments || {});
     setShowTurnBoxes(settingsRes.show_turn_boxes);
+        setExpandSeats(settingsRes.expand_seats !== false);
     setLoading(false);
   }
 
@@ -104,6 +106,7 @@ export default function Home() {
         setQueue(stateRes.queue || []);
         applyAssignments(stateRes.assignments || {});
         setShowTurnBoxes(settingsRes.show_turn_boxes);
+        setExpandSeats(settingsRes.expand_seats !== false);
       } catch (err) {
         // bỏ qua lỗi mạng tạm thời
       }
@@ -254,6 +257,20 @@ export default function Home() {
     });
     if (!res.ok) {
       setShowTurnBoxes(!next); // rollback nếu lưu thất bại
+      flash('Không cập nhật được, thử lại sau');
+    }
+  }
+
+  async function handleToggleExpand() {
+    const next = !expandSeats;
+    setExpandSeats(next);
+    const res = await fetch('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expand_seats: next }),
+    });
+    if (!res.ok) {
+      setExpandSeats(!next);
       flash('Không cập nhật được, thử lại sau');
     }
   }
@@ -441,13 +458,25 @@ export default function Home() {
           >
             {showTurnBoxes ? 'Ẩn' : 'Hiện'} lượt bốc hiện tại / tiếp theo (trang xem)
           </button>
+          <button
+            type="button"
+            onClick={handleToggleExpand}
+            className="px-3 py-1.5 text-sm rounded border border-blue-400 text-blue-700 hover:bg-blue-50"
+          >
+            {expandSeats ? 'Tắt' : 'Bật'} hiệu ứng lan ô khi xếp chỗ
+          </button>
         </div>
         <div
           className={`grid gap-4 items-start transition-all ${
             queueCollapsed ? 'md:grid-cols-[1fr_auto]' : 'md:grid-cols-[1fr_340px]'
           }`}
         >
-          <SeatGrid seats={savedSeats} assignments={assignments} highlightSeats={highlightSeats} />
+          <SeatGrid
+            seats={savedSeats}
+            assignments={assignments}
+            highlightSeats={highlightSeats}
+            expandEnabled={expandSeats}
+          />
 
           <div className="flex md:items-start gap-2">
             <button

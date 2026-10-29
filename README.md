@@ -56,5 +56,5 @@ Truy cập **`/control`** để thao tác:
 
 - `config` (bảng Postgres): lưu sơ đồ chỗ (`seats`) và thứ tự bốc gốc (`draw_order`).
 - `state`: lưu trạng thái đang xếp chỗ hiện tại (`queue`, `assignments`) — đây là phần bị Reset tác động.
-- `settings`: lưu các tùy chọn hiển thị dùng chung, ví dụ `show_turn_boxes` (ẩn/hiện 2 ô lượt bốc ở trang xem).
+- `settings`: lưu các tùy chọn hiển thị dùng chung: `show_turn_boxes` (ẩn/hiện 2 ô lượt bốc ở trang xem) và `expand_seats` (bật/tắt hiệu ứng ô xếp chỗ lan ra che cả bàn; áp dụng cho cả 2 trang).
 

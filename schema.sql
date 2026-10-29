@@ -20,7 +20,11 @@ INSERT INTO state (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
 CREATE TABLE IF NOT EXISTS settings (
   id INT PRIMARY KEY DEFAULT 1,
   show_turn_boxes BOOLEAN NOT NULL DEFAULT true,
+  expand_seats BOOLEAN NOT NULL DEFAULT true,
   updated_at TIMESTAMP DEFAULT now()
 );
+
+-- Nếu bảng settings đã tồn tại từ trước, chạy thêm dòng này để thêm cột mới:
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS expand_seats BOOLEAN NOT NULL DEFAULT true;
 
 INSERT INTO settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;

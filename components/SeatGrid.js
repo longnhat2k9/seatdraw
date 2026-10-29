@@ -5,7 +5,7 @@ const DEFAULT_HEIGHT = 480;
 const MIN_WIDTH = 280;
 const MIN_HEIGHT = 220;
 
-export default function SeatGrid({ seats, assignments, highlightSeats }) {
+export default function SeatGrid({ seats, assignments, highlightSeats, expandEnabled = true }) {
   const containerRef = useRef(null);
   const dragRef = useRef(null);
   const [size, setSize] = useState({ width: null, height: DEFAULT_HEIGHT });
@@ -121,7 +121,7 @@ export default function SeatGrid({ seats, assignments, highlightSeats }) {
 
         {/* Ô vừa được xếp chỗ: dãn ra che hết các ô cùng bàn (cùng hàng, liền nhau), hiển thị tên thay cho số ghế */}
         {cells.map(({ r, c, number }) => {
-          if (number === undefined || !highlightSeats?.has?.(number)) return null;
+          if (!expandEnabled || number === undefined || !highlightSeats?.has?.(number)) return null;
           const name = assignments[String(number)];
           if (!name) return null;
 
