@@ -38,6 +38,7 @@ Truy cập **`/control`** để thao tác:
 - **Thứ tự bốc**: file .xlsx, cột A = số thứ tự bốc, cột B = tên người. Có thể có hoặc không có dòng tiêu đề (dòng nào cột A không phải số sẽ tự động bị bỏ qua).
 - Mỗi ô nhập file có nút **Lưu** riêng: chỉ lưu dữ liệu của ô đó vào database, không ảnh hưởng ô còn lại. Sau khi lưu, **Mục 2 được đặt lại** về trạng thái ban đầu.
 - **Hoán đổi số ghế**: nhập số của 2 ô trên sơ đồ rồi bấm Hoán đổi, 2 ô sẽ đổi số cho nhau (báo lỗi nếu số không tồn tại hoặc 2 số trùng nhau). Không làm mất trạng thái xếp chỗ ở Mục 2; tên người đã xếp đi theo số ghế.
+- **🔀 Xáo trộn số ghế**: xáo trộn ngẫu nhiên số của tất cả các ô trên sơ đồ (vị trí ô giữ nguyên, chỉ đổi số). Tên người đã xếp đi theo số ghế nên sẽ chuyển sang vị trí mới.
 - **Reset**: đặt lại trạng thái xếp chỗ (Mục 2) về ban đầu, giữ nguyên sơ đồ chỗ và thứ tự bốc đã lưu.
 - **Kiểm tra điều kiện bắt đầu**: kiểm tra cả 2 ô đã được lưu vào database chưa. Nếu đủ sẽ báo đã sẵn sàng; nếu thiếu sẽ báo rõ đang thiếu ô nào.
 

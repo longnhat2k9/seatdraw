@@ -18,7 +18,26 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
-      const { seats, draw_order, swap } = req.body;
+      const { seats, draw_order, swap, shuffle_seats } = req.body;
+
+      if (shuffle_seats === true) {
+        const rows = await sql`SELECT seats FROM config WHERE id = 1`;
+        const currentSeats = rows[0]?.seats || [];
+        if (currentSeats.length < 2) {
+          return res.status(400).json({ message: 'Chưa có đủ sơ đồ ghế để xáo trộn' });
+        }
+
+        // Xáo trộn ngẫu nhiên (Fisher-Yates) các số ghế, giữ nguyên vị trí các ô
+        const numbers = currentSeats.map((s) => s.number);
+        for (let i = numbers.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+        }
+        const newSeats = currentSeats.map((s, i) => ({ ...s, number: numbers[i] }));
+
+        await sql`UPDATE config SET seats = ${JSON.stringify(newSeats)}, updated_at = now() WHERE id = 1`;
+        return res.status(200).json({ ok: true, seats: newSeats });
+      }
 
       if (swap !== undefined) {
         const a = Number(swap?.a);

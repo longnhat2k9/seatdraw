@@ -183,6 +183,22 @@ export default function Home() {
     }
   }
 
+  async function handleShuffleSeats() {
+    if (!confirm('Xáo trộn ngẫu nhiên số của tất cả các ghế trên sơ đồ?')) return;
+    const res = await fetch('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ shuffle_seats: true }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setSavedSeats(data.seats);
+      flash('Đã xáo trộn số ghế');
+    } else {
+      flash(data.message || data.error || 'Xáo trộn thất bại');
+    }
+  }
+
   async function handleSwapSeats() {
     const res = await fetch('/api/config', {
       method: 'POST',
@@ -420,6 +436,13 @@ export default function Home() {
               className="px-3 py-1.5 text-sm rounded bg-blue-600 text-white hover:bg-blue-700"
             >
               Hoán đổi
+            </button>
+            <button
+              type="button"
+              onClick={handleShuffleSeats}
+              className="px-3 py-1.5 text-sm rounded border border-purple-400 text-purple-700 hover:bg-purple-50"
+            >
+              🔀 Xáo trộn số ghế
             </button>
           </div>
         </div>
