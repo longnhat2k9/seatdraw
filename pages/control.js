@@ -124,10 +124,10 @@ export default function Home() {
     if (!file) return;
     const buf = await file.arrayBuffer();
     try {
-      const { seats } = parseSeatLayoutFile(buf);
+      const { seats } = parseSeatLayoutFile(buf, file.name);
       setStagedSeats(seats);
     } catch (err) {
-      flash('Không đọc được file sơ đồ chỗ ngồi. Kiểm tra lại định dạng .xlsx');
+      flash('Không đọc được file sơ đồ chỗ ngồi. Kiểm tra lại định dạng .xlsx hoặc .csv');
     }
   }
 
@@ -136,10 +136,10 @@ export default function Home() {
     if (!file) return;
     const buf = await file.arrayBuffer();
     try {
-      const order = parseDrawOrderFile(buf);
+      const order = parseDrawOrderFile(buf, file.name);
       setStagedDrawOrder(order);
     } catch (err) {
-      flash('Không đọc được file thứ tự bốc. Kiểm tra lại định dạng .xlsx');
+      flash('Không đọc được file thứ tự bốc. Kiểm tra lại định dạng .xlsx hoặc .csv');
     }
   }
 
@@ -361,11 +361,11 @@ export default function Home() {
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="bg-white border rounded p-4">
-            <label className="block font-medium mb-1">Sơ đồ vị trí chỗ ngồi (.xlsx)</label>
+            <label className="block font-medium mb-1">Sơ đồ vị trí chỗ ngồi (.xlsx / .csv)</label>
             <p className="text-xs text-gray-500 mb-2">
               File Excel có các ô đã đánh số sẵn theo đúng vị trí không gian của chỗ ngồi.
             </p>
-            <input ref={seatFileRef} type="file" accept=".xlsx" onChange={handleSeatFile} />
+            <input ref={seatFileRef} type="file" accept=".xlsx,.csv" onChange={handleSeatFile} />
             {stagedSeats && (
               <p className="text-xs text-green-700 mt-1">Đã đọc {stagedSeats.length} chỗ (chưa lưu)</p>
             )}
@@ -385,11 +385,11 @@ export default function Home() {
           </div>
 
           <div className="bg-white border rounded p-4">
-            <label className="block font-medium mb-1">Thứ tự bốc (.xlsx)</label>
+            <label className="block font-medium mb-1">Thứ tự bốc (.xlsx / .csv)</label>
             <p className="text-xs text-gray-500 mb-2">
               Mỗi hàng gồm 2 cột: số thứ tự bốc và tên.
             </p>
-            <input ref={orderFileRef} type="file" accept=".xlsx" onChange={handleOrderFile} />
+            <input ref={orderFileRef} type="file" accept=".xlsx,.csv" onChange={handleOrderFile} />
             {stagedDrawOrder && (
               <p className="text-xs text-green-700 mt-1">Đã đọc {stagedDrawOrder.length} người (chưa lưu)</p>
             )}
