@@ -1,3 +1,4 @@
+import Head from 'next/head';
 import { useEffect, useRef, useState } from 'react';
 import SeatGrid from '../components/SeatGrid';
 
@@ -82,8 +83,20 @@ export default function DisplayPage() {
     };
   }, []);
 
+  // Nền trong suốt để chiếu qua OBS (Browser Source), chỉ trang xem dùng
+  const transparentBg = (
+    <Head>
+      <style>{'html, body { background: transparent !important; }'}</style>
+    </Head>
+  );
+
   if (loading) {
-    return <div className="p-8 text-center text-gray-500">Đang tải...</div>;
+    return (
+      <>
+        {transparentBg}
+        <div className="p-8 text-center text-gray-500">Đang tải...</div>
+      </>
+    );
   }
 
   const pendingList = queue.filter((p) => p.status === 'pending');
@@ -91,6 +104,8 @@ export default function DisplayPage() {
   const nextTurn = pendingList[1] || null;
 
   return (
+    <>
+      {transparentBg}
     <div className="max-w-6xl mx-auto p-4 sm:p-8">
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Sơ đồ chỗ ngồi</h1>
       <SeatGrid
@@ -98,6 +113,7 @@ export default function DisplayPage() {
         assignments={assignments}
         highlightSeats={highlightSeats}
         expandEnabled={expandSeats}
+        transparent
       />
 
       {showTurnBoxes && (
@@ -117,5 +133,6 @@ export default function DisplayPage() {
         </div>
       )}
     </div>
+    </>
   );
 }

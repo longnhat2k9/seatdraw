@@ -53,6 +53,9 @@ Truy cập **`/control`** để thao tác:
 - **🔀 Xáo trộn danh sách bốc**: xáo trộn ngẫu nhiên thứ tự những người chưa bốc.
 - **Ẩn/Hiện lượt bốc hiện tại / tiếp theo (trang xem)**: nút này nằm ở trang điều khiển nhưng chỉ tác động tới 2 ô "Lượt bốc hiện tại / Lượt bốc tiếp theo" ở **trang xem** (`/`) — trang điều khiển không hiển thị 2 ô đó.
 
+### Chiếu qua OBS
+Trang xem (`/`) có nền trang và khung chứa sơ đồ **trong suốt**, chỉ các ô ghế (và 2 ô lượt bốc nếu đang bật) có nền riêng. Trong OBS thêm **Browser Source** với URL trang xem; không cần tick thêm tùy chọn nào, chỉ cần để trống phần Custom CSS mặc định của OBS nếu có chỉnh nền.
+
 ## Cấu trúc dữ liệu
 
 - `config` (bảng Postgres): lưu sơ đồ chỗ (`seats`) và thứ tự bốc gốc (`draw_order`).

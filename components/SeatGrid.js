@@ -5,7 +5,7 @@ const DEFAULT_HEIGHT = 480;
 const MIN_WIDTH = 280;
 const MIN_HEIGHT = 220;
 
-export default function SeatGrid({ seats, assignments, highlightSeats, expandEnabled = true }) {
+export default function SeatGrid({ seats, assignments, highlightSeats, expandEnabled = true, transparent = false }) {
   const containerRef = useRef(null);
   const dragRef = useRef(null);
   const [size, setSize] = useState({ width: null, height: DEFAULT_HEIGHT });
@@ -78,7 +78,7 @@ export default function SeatGrid({ seats, assignments, highlightSeats, expandEna
   return (
     <div
       ref={containerRef}
-      className="relative border rounded bg-white p-3 overflow-auto"
+      className={`relative p-3 overflow-auto ${transparent ? '' : 'border rounded bg-white'}`}
       style={{
         width: size.width ?? DEFAULT_WIDTH,
         height: size.height,
