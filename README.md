@@ -57,7 +57,7 @@ Truy cập **`/control`** để thao tác:
 - Nhập nội dung các ô (mỗi dòng hoặc cách nhau dấu phẩy là một ô) ở ô bên cạnh vòng quay; tự lưu sau khi ngừng gõ.
 - Bấm vào **giữa vòng quay** để quay. Kết quả do server chọn nên trang điều khiển và trang xem luôn thấy cùng một kết quả, vòng quay chạy đồng bộ theo giờ server.
 - Quay xong, kết quả hiện ở giữa vòng quay (cả 2 trang). Trang điều khiển hiện thêm 2 nút: **Xóa** (xóa ô vừa trúng khỏi vòng quay) và **Bỏ qua** (giữ nguyên). Bấm 1 trong 2 nút thì bảng kết quả đóng để quay tiếp; chưa bấm thì chưa quay tiếp được.
-- 2 nút dưới ô nhập: **Thêm người chưa có chỗ** (thêm số thứ tự bốc của những người chưa xếp hoặc đã bấm Bỏ qua) và **Thêm số ghế còn trống** (thêm số các ghế chưa có ai). Giá trị đã có trong ô nhập sẽ không bị thêm trùng.
+- 2 nút dưới ô nhập: **Thêm người chưa có chỗ** (thêm tên những người chưa xếp hoặc đã bấm Bỏ qua) và **Thêm số ghế còn trống** (thêm số các ghế chưa có ai). Giá trị đã có trong ô nhập sẽ không bị thêm trùng.
 - 3 nút bên cạnh ô nhập điều khiển màn hình xem (`/`): **Chỉ hiện vòng quay**, **Chỉ hiện chỗ ngồi**, **Hiện cả 2** (bảng chỗ ngồi tự co lại, vòng quay nằm góc phải bên dưới).
 - Cần chạy phần `CREATE TABLE IF NOT EXISTS wheel ...` ở cuối `schema.sql` nếu database đã tạo từ trước.
 

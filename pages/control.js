@@ -367,13 +367,13 @@ export default function Home() {
     flash(`Đã thêm ${toAdd.length} ${label} vào vòng quay`);
   }
 
-  // Người chưa có chỗ = chưa xếp hoặc đã bấm bỏ qua; thêm số thứ tự bốc của họ
+  // Người chưa có chỗ = chưa xếp hoặc đã bấm bỏ qua; thêm tên của họ
   function handleAddUnseatedPeople() {
-    const nums = queue
+    const names = queue
       .filter((p) => p.status !== 'done')
       .sort((a, b) => a.orderNum - b.orderNum)
-      .map((p) => p.orderNum);
-    appendWheelItems(nums, 'số thứ tự');
+      .map((p) => p.name);
+    appendWheelItems(names, 'tên');
   }
 
   // Ghế trống = ghế trên sơ đồ chưa có ai
