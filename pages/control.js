@@ -347,6 +347,44 @@ export default function Home() {
     }
   }
 
+  // Nối thêm các giá trị mới vào ô nhập vòng quay, bỏ qua giá trị đã có sẵn
+  function appendWheelItems(values, label) {
+    const existing = new Set(parseItems(wheelText));
+    const toAdd = [];
+    values.forEach((v) => {
+      const str = String(v);
+      if (!existing.has(str)) {
+        existing.add(str);
+        toAdd.push(str);
+      }
+    });
+    if (toAdd.length === 0) {
+      flash(`Không có ${label} nào cần thêm (đã có hết hoặc không còn)`);
+      return;
+    }
+    const base = wheelText.trimEnd();
+    setWheelText((base ? base + '\n' : '') + toAdd.join('\n'));
+    flash(`Đã thêm ${toAdd.length} ${label} vào vòng quay`);
+  }
+
+  // Người chưa có chỗ = chưa xếp hoặc đã bấm bỏ qua; thêm số thứ tự bốc của họ
+  function handleAddUnseatedPeople() {
+    const nums = queue
+      .filter((p) => p.status !== 'done')
+      .sort((a, b) => a.orderNum - b.orderNum)
+      .map((p) => p.orderNum);
+    appendWheelItems(nums, 'số thứ tự');
+  }
+
+  // Ghế trống = ghế trên sơ đồ chưa có ai
+  function handleAddEmptySeats() {
+    const nums = savedSeats
+      .map((s) => s.number)
+      .filter((n) => !assignments[String(n)])
+      .sort((a, b) => a - b);
+    appendWheelItems(nums, 'số ghế');
+  }
+
   async function handleSpin() {
     if (wheel?.result != null) {
       flash('Hãy bấm Xóa hoặc Bỏ qua kết quả trước khi quay tiếp');
@@ -680,6 +718,24 @@ export default function Home() {
                 {wheelItems.length} ô
                 {wheelLocked ? ' · đang khóa cho đến khi bấm Xóa/Bỏ qua' : ''}
               </p>
+              <div className="flex flex-wrap gap-2 mt-2">
+                <button
+                  type="button"
+                  onClick={handleAddUnseatedPeople}
+                  disabled={wheelLocked}
+                  className="px-3 py-1.5 text-sm rounded border border-green-500 text-green-700 hover:bg-green-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  + Thêm người chưa có chỗ
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAddEmptySeats}
+                  disabled={wheelLocked}
+                  className="px-3 py-1.5 text-sm rounded border border-green-500 text-green-700 hover:bg-green-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  + Thêm số ghế còn trống
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-col gap-2">
