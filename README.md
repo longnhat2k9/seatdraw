@@ -53,6 +53,13 @@ Truy cập **`/control`** để thao tác:
 - **🔀 Xáo trộn danh sách bốc**: xáo trộn ngẫu nhiên thứ tự những người chưa bốc.
 - **Ẩn/Hiện lượt bốc hiện tại / tiếp theo (trang xem)**: nút này nằm ở trang điều khiển nhưng chỉ tác động tới 2 ô "Lượt bốc hiện tại / Lượt bốc tiếp theo" ở **trang xem** (`/`) — trang điều khiển không hiển thị 2 ô đó.
 
+### Mục 3 — Vòng quay
+- Nhập nội dung các ô (mỗi dòng hoặc cách nhau dấu phẩy là một ô) ở ô bên cạnh vòng quay; tự lưu sau khi ngừng gõ.
+- Bấm vào **giữa vòng quay** để quay. Kết quả do server chọn nên trang điều khiển và trang xem luôn thấy cùng một kết quả, vòng quay chạy đồng bộ theo giờ server.
+- Quay xong, kết quả hiện ở giữa vòng quay (cả 2 trang). Trang điều khiển hiện thêm 2 nút: **Xóa** (xóa ô vừa trúng khỏi vòng quay) và **Bỏ qua** (giữ nguyên). Bấm 1 trong 2 nút thì bảng kết quả đóng để quay tiếp; chưa bấm thì chưa quay tiếp được.
+- 3 nút bên cạnh ô nhập điều khiển màn hình xem (`/`): **Chỉ hiện vòng quay**, **Chỉ hiện chỗ ngồi**, **Hiện cả 2** (bảng chỗ ngồi tự co lại, vòng quay nằm góc phải bên dưới).
+- Cần chạy phần `CREATE TABLE IF NOT EXISTS wheel ...` ở cuối `schema.sql` nếu database đã tạo từ trước.
+
 ### Chiếu qua OBS
 Trang xem (`/`) có nền trang và khung chứa sơ đồ **trong suốt**, chỉ các ô ghế (và 2 ô lượt bốc nếu đang bật) có nền riêng. Trong OBS thêm **Browser Source** với URL trang xem; không cần tick thêm tùy chọn nào, chỉ cần để trống phần Custom CSS mặc định của OBS nếu có chỉnh nền.
 
