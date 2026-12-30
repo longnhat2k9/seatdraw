@@ -28,19 +28,3 @@ CREATE TABLE IF NOT EXISTS settings (
 ALTER TABLE settings ADD COLUMN IF NOT EXISTS expand_seats BOOLEAN NOT NULL DEFAULT true;
 
 INSERT INTO settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
-
--- Vòng quay số thứ tự (Mục 3 ở trang điều khiển)
-CREATE TABLE IF NOT EXISTS wheel (
-  id INT PRIMARY KEY DEFAULT 1,
-  items JSONB NOT NULL DEFAULT '[]',               -- các ô trên vòng quay
-  mode TEXT NOT NULL DEFAULT 'seats',              -- trang xem hiển thị: 'wheel' | 'seats' | 'both'
-  from_angle DOUBLE PRECISION NOT NULL DEFAULT 0,  -- góc bắt đầu của lần quay gần nhất
-  to_angle DOUBLE PRECISION NOT NULL DEFAULT 0,    -- góc dừng của lần quay gần nhất
-  started_at BIGINT,                               -- mốc bắt đầu quay (epoch ms, giờ server)
-  duration_ms INT NOT NULL DEFAULT 6000,
-  spin_token INT NOT NULL DEFAULT 0,
-  result TEXT,                                     -- kết quả đang chờ Xóa/Bỏ qua (null = không có)
-  updated_at TIMESTAMP DEFAULT now()
-);
-
-INSERT INTO wheel (id) VALUES (1) ON CONFLICT (id) DO NOTHING;

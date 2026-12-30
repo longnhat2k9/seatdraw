@@ -2,7 +2,6 @@ import { useEffect, useState, useRef } from 'react';
 import SeatGrid from '../components/SeatGrid';
 import NameQueue from '../components/NameQueue';
 import AssignPopup from '../components/AssignPopup';
-import Wheel from '../components/Wheel';
 import { parseSeatLayoutFile, parseDrawOrderFile } from '../lib/parseXlsx';
 
 export default function Home() {
@@ -30,60 +29,6 @@ export default function Home() {
   const [showTurnBoxes, setShowTurnBoxes] = useState(true);
   const [expandSeats, setExpandSeats] = useState(true);
 
-  // Mục 3: Vòng quay
-  const [wheelText, setWheelText] = useState('');
-  const [wheel, setWheel] = useState(null);
-  const [wheelOffset, setWheelOffset] = useState(0);
-  const [wheelRevealed, setWheelRevealed] = useState(false);
-  const wheelLoadedRef = useRef(false);
-
-  function parseItems(text) {
-    return text
-      .split(/[\n,;]+/)
-      .map((x) => x.trim())
-      .filter(Boolean);
-  }
-
-  function applyWheel(data) {
-    setWheel(data);
-    setWheelOffset(data.server_now - Date.now());
-  }
-
-  useEffect(() => {
-    let cancelled = false;
-    async function refreshWheel(initial) {
-      try {
-        const data = await fetch('/api/wheel').then((r) => r.json());
-        if (cancelled || !data || data.error) return;
-        applyWheel(data);
-        if (initial) {
-          setWheelText((data.items || []).join('\n'));
-          wheelLoadedRef.current = true;
-        }
-      } catch (err) {
-        // bỏ qua lỗi mạng tạm thời
-      }
-    }
-    refreshWheel(true);
-    const timer = setInterval(() => refreshWheel(false), 2000);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
-  }, []);
-
-  // Tự lưu nội dung vòng quay sau khi ngừng gõ để trang xem thấy ngay
-  useEffect(() => {
-    if (!wheelLoadedRef.current) return;
-    const t = setTimeout(() => {
-      fetch('/api/wheel', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'set_items', items: parseItems(wheelText) }),
-      }).catch(() => {});
-    }, 600);
-    return () => clearTimeout(t);
-  }, [wheelText]);
   const [highlightSeats, setHighlightSeats] = useState(new Set());
 
   const prevAssignmentsRef = useRef({});
@@ -347,90 +292,6 @@ export default function Home() {
     }
   }
 
-  // Nối thêm các giá trị mới vào ô nhập vòng quay, bỏ qua giá trị đã có sẵn
-  function appendWheelItems(values, label) {
-    const existing = new Set(parseItems(wheelText));
-    const toAdd = [];
-    values.forEach((v) => {
-      const str = String(v);
-      if (!existing.has(str)) {
-        existing.add(str);
-        toAdd.push(str);
-      }
-    });
-    if (toAdd.length === 0) {
-      flash(`Không có ${label} nào cần thêm (đã có hết hoặc không còn)`);
-      return;
-    }
-    const base = wheelText.trimEnd();
-    setWheelText((base ? base + '\n' : '') + toAdd.join('\n'));
-    flash(`Đã thêm ${toAdd.length} ${label} vào vòng quay`);
-  }
-
-  // Người chưa có chỗ = chưa xếp hoặc đã bấm bỏ qua; thêm tên của họ
-  function handleAddUnseatedPeople() {
-    const names = queue
-      .filter((p) => p.status !== 'done')
-      .sort((a, b) => a.orderNum - b.orderNum)
-      .map((p) => p.name);
-    appendWheelItems(names, 'tên');
-  }
-
-  // Ghế trống = ghế trên sơ đồ chưa có ai
-  function handleAddEmptySeats() {
-    const nums = savedSeats
-      .map((s) => s.number)
-      .filter((n) => !assignments[String(n)])
-      .sort((a, b) => a - b);
-    appendWheelItems(nums, 'số ghế');
-  }
-
-  async function handleSpin() {
-    if (wheel?.result != null) {
-      flash('Hãy bấm Xóa hoặc Bỏ qua kết quả trước khi quay tiếp');
-      return;
-    }
-    const items = parseItems(wheelText);
-    if (items.length === 0) {
-      flash('Hãy nhập nội dung cho vòng quay');
-      return;
-    }
-    const res = await fetch('/api/wheel', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'spin', items }),
-    });
-    const data = await res.json();
-    if (res.ok) applyWheel(data);
-    else flash(data.message || data.error || 'Không quay được');
-  }
-
-  async function handleDismissResult(remove) {
-    const res = await fetch('/api/wheel', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'dismiss', remove }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      applyWheel(data);
-      if (remove) setWheelText((data.items || []).join('\n'));
-    } else {
-      flash(data.message || data.error || 'Thao tác thất bại');
-    }
-  }
-
-  async function handleSetWheelMode(mode) {
-    setWheel((w) => (w ? { ...w, mode } : w));
-    const res = await fetch('/api/wheel', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'set_mode', mode }),
-    });
-    if (res.ok) applyWheel(await res.json());
-    else flash('Không đổi được chế độ hiển thị');
-  }
-
   function openPopup(person) {
     setPopupError('');
     setPopupPerson(person);
@@ -474,10 +335,6 @@ export default function Home() {
   if (loading) {
     return <div className="p-8 text-center text-gray-500">Đang tải...</div>;
   }
-
-  const wheelItems = parseItems(wheelText);
-  const wheelLocked = wheel?.result != null;
-  const wheelMode = wheel?.mode || 'seats';
 
   return (
     <div className="max-w-6xl mx-auto p-4 sm:p-8 space-y-10">
@@ -659,106 +516,6 @@ export default function Home() {
                 <NameQueue queue={queue} onClickName={openPopup} />
               </div>
             )}
-          </div>
-        </div>
-      </section>
-
-      {/* MỤC 3 */}
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-gray-700">Mục 3: Vòng quay</h2>
-        <div className="flex flex-wrap gap-6 items-start">
-          <div className="shrink-0" style={{ width: 'min(100%, 340px)' }}>
-            <Wheel
-              items={wheelItems}
-              spin={wheel}
-              serverOffset={wheelOffset}
-              result={wheel?.result ?? null}
-              centerLabel={wheelLocked ? '…' : 'QUAY'}
-              onCenterClick={handleSpin}
-              onRevealChange={setWheelRevealed}
-            />
-            <p className="text-xs text-gray-500 text-center mt-1">Bấm vào giữa vòng quay để quay</p>
-
-            {wheelRevealed && wheelLocked && (
-              <div className="mt-3 border rounded bg-white p-3 text-center space-y-2">
-                <p className="text-sm text-gray-500">Kết quả</p>
-                <p className="text-3xl font-bold text-blue-700 break-words">{wheel.result}</p>
-                <div className="flex gap-2 justify-center">
-                  <button
-                    type="button"
-                    onClick={() => handleDismissResult(true)}
-                    className="px-4 py-1.5 rounded bg-red-600 text-white hover:bg-red-700"
-                  >
-                    Xóa
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDismissResult(false)}
-                    className="px-4 py-1.5 rounded border text-gray-700 hover:bg-gray-100"
-                  >
-                    Bỏ qua
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="flex-1 flex flex-wrap gap-4 items-start" style={{ minWidth: 260 }}>
-            <div className="flex-1" style={{ minWidth: 220 }}>
-              <label className="block font-medium mb-1">Nội dung vòng quay</label>
-              <textarea
-                value={wheelText}
-                onChange={(e) => setWheelText(e.target.value)}
-                disabled={wheelLocked}
-                rows={9}
-                placeholder={'Mỗi dòng (hoặc cách nhau dấu phẩy) là một ô, ví dụ:\n1\n2\n3'}
-                className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:bg-gray-100"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                {wheelItems.length} ô
-                {wheelLocked ? ' · đang khóa cho đến khi bấm Xóa/Bỏ qua' : ''}
-              </p>
-              <div className="flex flex-wrap gap-2 mt-2">
-                <button
-                  type="button"
-                  onClick={handleAddUnseatedPeople}
-                  disabled={wheelLocked}
-                  className="px-3 py-1.5 text-sm rounded border border-green-500 text-green-700 hover:bg-green-50 disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  + Thêm người chưa có chỗ
-                </button>
-                <button
-                  type="button"
-                  onClick={handleAddEmptySeats}
-                  disabled={wheelLocked}
-                  className="px-3 py-1.5 text-sm rounded border border-green-500 text-green-700 hover:bg-green-50 disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  + Thêm số ghế còn trống
-                </button>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <p className="text-sm font-medium">Màn hình xem hiển thị</p>
-              {[
-                ['wheel', 'Chỉ hiện vòng quay'],
-                ['seats', 'Chỉ hiện chỗ ngồi'],
-                ['both', 'Hiện cả 2'],
-              ].map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => handleSetWheelMode(value)}
-                  className={`px-3 py-1.5 text-sm rounded border ${
-                    wheelMode === value
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'border-blue-400 text-blue-700 hover:bg-blue-50'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
       </section>
